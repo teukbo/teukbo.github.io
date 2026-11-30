@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "updated_at": "2026-11-30T14:25+09:00",
+  "updated_at": "2026-11-30T17:25+09:00",
   "basis": "model_grade",
   "period": {
     "from": "2026-11-12T22:38+09:00",
-    "to": "2026-11-30T14:25+09:00",
-    "runs": 170,
+    "to": "2026-11-30T17:25+09:00",
+    "runs": 171,
     "window_days": 365
   },
   "lead_hours": [
@@ -28,14 +28,14 @@
   },
   "false_alarm": {
     "caution_or_higher": {
-      "alerts": 8830,
-      "false": 6178,
+      "alerts": 8897,
+      "false": 6230,
       "rate": 0.7
     },
     "high": {
-      "alerts": 1125,
-      "false": 474,
-      "rate": 0.421
+      "alerts": 1126,
+      "false": 475,
+      "rate": 0.422
     }
   },
   "by_type": {
@@ -84,14 +84,14 @@
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 6515,
-          "false": 4320,
+          "alerts": 6553,
+          "false": 4343,
           "rate": 0.663
         },
         "high": {
-          "alerts": 819,
-          "false": 255,
-          "rate": 0.311
+          "alerts": 820,
+          "false": 256,
+          "rate": 0.312
         }
       }
     },
@@ -112,9 +112,9 @@
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 635,
-          "false": 388,
-          "rate": 0.611
+          "alerts": 636,
+          "false": 389,
+          "rate": 0.612
         },
         "high": {
           "alerts": 4,
@@ -140,9 +140,9 @@
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 1671,
-          "false": 1461,
-          "rate": 0.874
+          "alerts": 1699,
+          "false": 1489,
+          "rate": 0.876
         },
         "high": {
           "alerts": 302,
