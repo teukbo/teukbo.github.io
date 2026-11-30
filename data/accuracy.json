@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-01T02:25+09:00",
+  "updated_at": "2026-12-01T05:25+09:00",
   "basis": "model_grade",
   "period": {
     "from": "2026-11-12T22:38+09:00",
-    "to": "2026-12-01T02:25+09:00",
-    "runs": 174,
+    "to": "2026-12-01T05:25+09:00",
+    "runs": 175,
     "window_days": 365
   },
   "lead_hours": [
@@ -13,29 +13,29 @@
     24
   ],
   "horizon_hours": 48,
-  "events": 289,
+  "events": 293,
   "capture": {
     "12": {
-      "events": 289,
-      "captured": 188,
-      "rate": 0.651
+      "events": 293,
+      "captured": 192,
+      "rate": 0.655
     },
     "24": {
-      "events": 289,
-      "captured": 193,
-      "rate": 0.668
+      "events": 293,
+      "captured": 196,
+      "rate": 0.669
     }
   },
   "false_alarm": {
     "caution_or_higher": {
-      "alerts": 9099,
-      "false": 6382,
+      "alerts": 9158,
+      "false": 6418,
       "rate": 0.701
     },
     "high": {
-      "alerts": 1136,
+      "alerts": 1143,
       "false": 475,
-      "rate": 0.418
+      "rate": 0.416
     }
   },
   "by_type": {
@@ -69,29 +69,29 @@
     },
     "strong_wind": {
       "name": "강풍",
-      "events": 218,
+      "events": 222,
       "capture": {
         "12": {
-          "events": 218,
-          "captured": 145,
-          "rate": 0.665
+          "events": 222,
+          "captured": 149,
+          "rate": 0.671
         },
         "24": {
-          "events": 218,
-          "captured": 152,
-          "rate": 0.697
+          "events": 222,
+          "captured": 155,
+          "rate": 0.698
         }
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 6677,
-          "false": 4417,
-          "rate": 0.662
+          "alerts": 6717,
+          "false": 4434,
+          "rate": 0.66
         },
         "high": {
-          "alerts": 830,
+          "alerts": 837,
           "false": 256,
-          "rate": 0.308
+          "rate": 0.306
         }
       }
     },
@@ -140,9 +140,9 @@
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 1777,
-          "false": 1567,
-          "rate": 0.882
+          "alerts": 1796,
+          "false": 1586,
+          "rate": 0.883
         },
         "high": {
           "alerts": 302,
@@ -153,6 +153,42 @@
     }
   },
   "recent_events": [
+    {
+      "region": "L1022510",
+      "hazard": "strong_wind_warning",
+      "time": "2026-12-01T03:40+09:00",
+      "grades": {
+        "12": "caution",
+        "24": "caution"
+      }
+    },
+    {
+      "region": "L1022310",
+      "hazard": "strong_wind_warning",
+      "time": "2026-12-01T03:40+09:00",
+      "grades": {
+        "12": "caution",
+        "24": "low"
+      }
+    },
+    {
+      "region": "L1022210",
+      "hazard": "strong_wind_warning",
+      "time": "2026-12-01T03:40+09:00",
+      "grades": {
+        "12": "caution",
+        "24": "caution"
+      }
+    },
+    {
+      "region": "L1022110",
+      "hazard": "strong_wind_warning",
+      "time": "2026-12-01T03:40+09:00",
+      "grades": {
+        "12": "caution",
+        "24": "caution"
+      }
+    },
     {
       "region": "L1073020",
       "hazard": "strong_wind_advisory",
@@ -295,42 +331,6 @@
       "grades": {
         "12": "low",
         "24": "low"
-      }
-    },
-    {
-      "region": "L1022320",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T00:00+09:00",
-      "grades": {
-        "12": "caution",
-        "24": "caution"
-      }
-    },
-    {
-      "region": "L1022220",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T00:00+09:00",
-      "grades": {
-        "12": "caution",
-        "24": "caution"
-      }
-    },
-    {
-      "region": "L1022120",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T00:00+09:00",
-      "grades": {
-        "12": "caution",
-        "24": "caution"
-      }
-    },
-    {
-      "region": "L1022020",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T00:00+09:00",
-      "grades": {
-        "12": "caution",
-        "24": "caution"
       }
     }
   ]
