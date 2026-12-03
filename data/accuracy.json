@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T11:25+09:00",
+  "updated_at": "2026-12-03T14:25+09:00",
   "basis": "model_grade",
   "period": {
     "from": "2026-11-12T22:38+09:00",
-    "to": "2026-12-03T11:25+09:00",
-    "runs": 193,
+    "to": "2026-12-03T14:25+09:00",
+    "runs": 194,
     "window_days": 365
   },
   "lead_hours": [
@@ -13,23 +13,23 @@
     24
   ],
   "horizon_hours": 48,
-  "events": 293,
+  "events": 294,
   "capture": {
     "12": {
-      "events": 293,
-      "captured": 192,
-      "rate": 0.655
+      "events": 294,
+      "captured": 193,
+      "rate": 0.656
     },
     "24": {
-      "events": 293,
-      "captured": 196,
-      "rate": 0.669
+      "events": 294,
+      "captured": 197,
+      "rate": 0.67
     }
   },
   "false_alarm": {
     "caution_or_higher": {
-      "alerts": 9825,
-      "false": 6863,
+      "alerts": 9844,
+      "false": 6881,
       "rate": 0.699
     },
     "high": {
@@ -69,24 +69,24 @@
     },
     "strong_wind": {
       "name": "강풍",
-      "events": 222,
+      "events": 223,
       "capture": {
         "12": {
-          "events": 222,
-          "captured": 149,
-          "rate": 0.671
+          "events": 223,
+          "captured": 150,
+          "rate": 0.673
         },
         "24": {
-          "events": 222,
-          "captured": 155,
-          "rate": 0.698
+          "events": 223,
+          "captured": 156,
+          "rate": 0.7
         }
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 7335,
-          "false": 4830,
-          "rate": 0.658
+          "alerts": 7353,
+          "false": 4847,
+          "rate": 0.659
         },
         "high": {
           "alerts": 949,
@@ -140,8 +140,8 @@
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 1845,
-          "false": 1635,
+          "alerts": 1846,
+          "false": 1636,
           "rate": 0.886
         },
         "high": {
@@ -153,6 +153,15 @@
     }
   },
   "recent_events": [
+    {
+      "region": "L1072100",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-03T14:00+09:00",
+      "grades": {
+        "12": "caution",
+        "24": "high"
+      }
+    },
     {
       "region": "L1022510",
       "hazard": "strong_wind_warning",
@@ -322,15 +331,6 @@
       "grades": {
         "12": "caution",
         "24": "caution"
-      }
-    },
-    {
-      "region": "L1022420",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T00:00+09:00",
-      "grades": {
-        "12": "low",
-        "24": "low"
       }
     }
   ]
