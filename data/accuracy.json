@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-06T05:25+09:00",
+  "updated_at": "2026-12-06T08:25+09:00",
   "basis": "model_grade",
   "period": {
     "from": "2026-11-12T22:38+09:00",
-    "to": "2026-12-06T05:25+09:00",
-    "runs": 215,
+    "to": "2026-12-06T08:25+09:00",
+    "runs": 216,
     "window_days": 365
   },
   "lead_hours": [
@@ -28,14 +28,14 @@
   },
   "false_alarm": {
     "caution_or_higher": {
-      "alerts": 12610,
-      "false": 9491,
-      "rate": 0.753
+      "alerts": 12911,
+      "false": 9760,
+      "rate": 0.756
     },
     "high": {
-      "alerts": 1961,
-      "false": 1176,
-      "rate": 0.6
+      "alerts": 1984,
+      "false": 1194,
+      "rate": 0.602
     }
   },
   "by_type": {
@@ -56,9 +56,9 @@
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 479,
-          "false": 472,
-          "rate": 0.985
+          "alerts": 637,
+          "false": 627,
+          "rate": 0.984
         },
         "high": {
           "alerts": 0,
@@ -84,14 +84,14 @@
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 7801,
-          "false": 5146,
-          "rate": 0.66
+          "alerts": 7861,
+          "false": 5177,
+          "rate": 0.659
         },
         "high": {
-          "alerts": 972,
-          "false": 274,
-          "rate": 0.282
+          "alerts": 978,
+          "false": 275,
+          "rate": 0.281
         }
       }
     },
@@ -112,9 +112,9 @@
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 637,
-          "false": 390,
-          "rate": 0.612
+          "alerts": 638,
+          "false": 391,
+          "rate": 0.613
         },
         "high": {
           "alerts": 4,
@@ -140,14 +140,14 @@
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 3693,
-          "false": 3483,
-          "rate": 0.943
+          "alerts": 3775,
+          "false": 3565,
+          "rate": 0.944
         },
         "high": {
-          "alerts": 985,
-          "false": 902,
-          "rate": 0.916
+          "alerts": 1002,
+          "false": 919,
+          "rate": 0.917
         }
       }
     }
