@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-05T08:25+09:00",
+  "updated_at": "2026-12-05T11:25+09:00",
   "basis": "model_grade",
   "period": {
     "from": "2026-11-12T22:38+09:00",
-    "to": "2026-12-05T08:25+09:00",
-    "runs": 208,
+    "to": "2026-12-05T11:25+09:00",
+    "runs": 209,
     "window_days": 365
   },
   "lead_hours": [
@@ -13,29 +13,29 @@
     24
   ],
   "horizon_hours": 48,
-  "events": 294,
+  "events": 312,
   "capture": {
     "12": {
-      "events": 294,
-      "captured": 193,
-      "rate": 0.656
+      "events": 312,
+      "captured": 205,
+      "rate": 0.657
     },
     "24": {
-      "events": 294,
-      "captured": 197,
-      "rate": 0.67
+      "events": 312,
+      "captured": 214,
+      "rate": 0.686
     }
   },
   "false_alarm": {
     "caution_or_higher": {
-      "alerts": 11307,
-      "false": 8330,
-      "rate": 0.737
+      "alerts": 11405,
+      "false": 8423,
+      "rate": 0.739
     },
     "high": {
-      "alerts": 1859,
-      "false": 1085,
-      "rate": 0.584
+      "alerts": 1875,
+      "false": 1101,
+      "rate": 0.587
     }
   },
   "by_type": {
@@ -69,23 +69,23 @@
     },
     "strong_wind": {
       "name": "강풍",
-      "events": 223,
+      "events": 241,
       "capture": {
         "12": {
-          "events": 223,
-          "captured": 150,
-          "rate": 0.673
+          "events": 241,
+          "captured": 162,
+          "rate": 0.672
         },
         "24": {
-          "events": 223,
-          "captured": 156,
-          "rate": 0.7
+          "events": 241,
+          "captured": 173,
+          "rate": 0.718
         }
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 7507,
-          "false": 4987,
+          "alerts": 7518,
+          "false": 4993,
           "rate": 0.664
         },
         "high": {
@@ -140,19 +140,181 @@
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 3155,
-          "false": 2945,
-          "rate": 0.933
+          "alerts": 3242,
+          "false": 3032,
+          "rate": 0.935
         },
         "high": {
-          "alerts": 895,
-          "false": 812,
-          "rate": 0.907
+          "alerts": 911,
+          "false": 828,
+          "rate": 0.909
         }
       }
     }
   },
   "recent_events": [
+    {
+      "region": "L1091440",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T11:00+09:00",
+      "grades": {
+        "12": "caution",
+        "24": "caution"
+      }
+    },
+    {
+      "region": "L1091340",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T11:00+09:00",
+      "grades": {
+        "12": "caution",
+        "24": "caution"
+      }
+    },
+    {
+      "region": "L1090500",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T11:00+09:00",
+      "grades": {
+        "12": "caution",
+        "24": "caution"
+      }
+    },
+    {
+      "region": "L1061630",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T11:00+09:00",
+      "grades": {
+        "12": "high",
+        "24": "high"
+      }
+    },
+    {
+      "region": "L1061620",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T11:00+09:00",
+      "grades": {
+        "12": "caution",
+        "24": "caution"
+      }
+    },
+    {
+      "region": "L1061610",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T11:00+09:00",
+      "grades": {
+        "12": "caution",
+        "24": "caution"
+      }
+    },
+    {
+      "region": "L1061520",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T11:00+09:00",
+      "grades": {
+        "12": "high",
+        "24": "high"
+      }
+    },
+    {
+      "region": "L1061510",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T11:00+09:00",
+      "grades": {
+        "12": "caution",
+        "24": "caution"
+      }
+    },
+    {
+      "region": "L1060400",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T11:00+09:00",
+      "grades": {
+        "12": "low",
+        "24": "low"
+      }
+    },
+    {
+      "region": "L1060100",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T11:00+09:00",
+      "grades": {
+        "12": "caution",
+        "24": "caution"
+      }
+    },
+    {
+      "region": "L1032020",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T11:00+09:00",
+      "grades": {
+        "12": "low",
+        "24": "caution"
+      }
+    },
+    {
+      "region": "L1031920",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T11:00+09:00",
+      "grades": {
+        "12": "caution",
+        "24": "caution"
+      }
+    },
+    {
+      "region": "L1031910",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T11:00+09:00",
+      "grades": {
+        "12": "low",
+        "24": "caution"
+      }
+    },
+    {
+      "region": "L1031500",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T11:00+09:00",
+      "grades": {
+        "12": "caution",
+        "24": "caution"
+      }
+    },
+    {
+      "region": "L1031300",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T11:00+09:00",
+      "grades": {
+        "12": "low",
+        "24": "caution"
+      }
+    },
+    {
+      "region": "L1031200",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T11:00+09:00",
+      "grades": {
+        "12": "low",
+        "24": "caution"
+      }
+    },
+    {
+      "region": "L1031100",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T11:00+09:00",
+      "grades": {
+        "12": "low",
+        "24": "caution"
+      }
+    },
+    {
+      "region": "L1014200",
+      "hazard": "strong_wind_advisory",
+      "time": "2026-12-05T09:00+09:00",
+      "grades": {
+        "12": "caution",
+        "24": "high"
+      }
+    },
     {
       "region": "L1072100",
       "hazard": "strong_wind_advisory",
@@ -166,168 +328,6 @@
       "region": "L1022510",
       "hazard": "strong_wind_warning",
       "time": "2026-12-01T03:40+09:00",
-      "grades": {
-        "12": "caution",
-        "24": "caution"
-      }
-    },
-    {
-      "region": "L1022310",
-      "hazard": "strong_wind_warning",
-      "time": "2026-12-01T03:40+09:00",
-      "grades": {
-        "12": "caution",
-        "24": "low"
-      }
-    },
-    {
-      "region": "L1022210",
-      "hazard": "strong_wind_warning",
-      "time": "2026-12-01T03:40+09:00",
-      "grades": {
-        "12": "caution",
-        "24": "caution"
-      }
-    },
-    {
-      "region": "L1022110",
-      "hazard": "strong_wind_warning",
-      "time": "2026-12-01T03:40+09:00",
-      "grades": {
-        "12": "caution",
-        "24": "caution"
-      }
-    },
-    {
-      "region": "L1073020",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T21:30+09:00",
-      "grades": {
-        "12": "high",
-        "24": "high"
-      }
-    },
-    {
-      "region": "L1073010",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T21:30+09:00",
-      "grades": {
-        "12": "high",
-        "24": "high"
-      }
-    },
-    {
-      "region": "L1022610",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T12:10+09:00",
-      "grades": {
-        "12": "caution",
-        "24": "caution"
-      }
-    },
-    {
-      "region": "L1022510",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T12:10+09:00",
-      "grades": {
-        "12": "caution",
-        "24": "high"
-      }
-    },
-    {
-      "region": "L1022310",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T12:10+09:00",
-      "grades": {
-        "12": "high",
-        "24": "high"
-      }
-    },
-    {
-      "region": "L1022210",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T12:10+09:00",
-      "grades": {
-        "12": "high",
-        "24": "high"
-      }
-    },
-    {
-      "region": "L1022110",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T12:10+09:00",
-      "grades": {
-        "12": "high",
-        "24": "high"
-      }
-    },
-    {
-      "region": "L1022010",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T12:10+09:00",
-      "grades": {
-        "12": "caution",
-        "24": "caution"
-      }
-    },
-    {
-      "region": "L1021910",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T12:10+09:00",
-      "grades": {
-        "12": "high",
-        "24": "high"
-      }
-    },
-    {
-      "region": "L1072100",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T01:00+09:00",
-      "grades": {
-        "12": "high",
-        "24": "high"
-      }
-    },
-    {
-      "region": "L1014200",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T01:00+09:00",
-      "grades": {
-        "12": "caution",
-        "24": "high"
-      }
-    },
-    {
-      "region": "L1022920",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T00:00+09:00",
-      "grades": {
-        "12": "caution",
-        "24": "caution"
-      }
-    },
-    {
-      "region": "L1022720",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T00:00+09:00",
-      "grades": {
-        "12": "caution",
-        "24": "caution"
-      }
-    },
-    {
-      "region": "L1022620",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T00:00+09:00",
-      "grades": {
-        "12": "low",
-        "24": "low"
-      }
-    },
-    {
-      "region": "L1022520",
-      "hazard": "strong_wind_advisory",
-      "time": "2026-11-30T00:00+09:00",
       "grades": {
         "12": "caution",
         "24": "caution"
