@@ -26,6 +26,7 @@ window.TeukboRecords = (() => {
 
   const put = (node, ...kids) => { node.append(...kids.flat(Infinity).filter((kid) => kid != null && kid !== false)); return node; };
   const small = (node) => { node.classList.add("fold-small"); return node; };  // 접힌 칸의 제목을 작고 옅게(출처처럼 늘 눌러 볼 것은 아닌 칸)
+  const keyed = (node, key) => { const head = node.querySelector("summary"); if (head) head.setAttribute("data-focus", key); return node; };  // 접힌 칸의 제목에도 초점 열쇠를(다시 그려도 초점이 남게)
   const pad = (n) => String(n).padStart(2, "0");
   const fmt = (v, digits = 1) => (v == null ? "–" : Number(v).toFixed(digits).replace(/\.0$/, "").replace("-", "−"));
   const weekday = (ymd) => { const [y, m, d] = ymd.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
@@ -53,8 +54,8 @@ window.TeukboRecords = (() => {
     return entry.doc === undefined ? "loading" : entry.doc;
   }
   const load = (id, ctx) => cached(docs, id, `data/records/${encodeURIComponent(id)}.json`, ctx, () => view.want === id);
-  /** 못 받은 것은 날짜를 다시 누를 때 한 번 더 받아 본다(실패를 탭이 닫힐 때까지 굳히지 않는다). */
-  const retryFailed = () => { for (const store of [docs, hourDocs]) for (const [key, entry] of store) if (entry.doc === null && !entry.busy) store.delete(key); };
+  /** 못 받은 것은 날짜를 다시 누를 때 한 번 더 받아 본다(실패를 탭이 닫힐 때까지 굳히지 않는다). 버린 것이 있었는지를 돌려준다. */
+  const retryFailed = () => { let dropped = false; for (const store of [docs, hourDocs]) for (const [key, entry] of store) if (entry.doc === null && !entry.busy) { store.delete(key); dropped = true; } return dropped; };
 
   /** 그 날의 값을 이름으로 꺼낸다. 체감온도(feel_min·feel_max)는 시간별 값으로 구한 그날의 최저·최고(f)에서, 나머지는 관측소 일자료(o)에서. */
   const valueOf = (doc, ymd, name) => {
@@ -172,7 +173,7 @@ window.TeukboRecords = (() => {
       cols.push(h("div", { class: `hr-col${r ? "" : " none"}${r && r === peak ? " peak" : ""}`, title: said },
         h("span", { class: "sr-only", text: said }),
         seen("hr-hour", `${pad(hour)}시`),
-        wet ? seen("hr-wet", r && isWet(r) ? (r.rain ? fmt(r.rain) : "·") : "") : null,  // 양만 적는다(형태 이름은 길어 칸을 넘친다 — 위의 숫자 칸과 title 에 있다). 양이 0 인 강수는 점 하나
+        wet ? seen("hr-wet", r && isWet(r) ? (r.rain ? fmt(r.rain) : "·") : "") : null,  // 양만 적는다(형태 이름은 길어 칸을 넘친다 — 띠 위의 한 줄과 title 에 있다). 양이 0 인 강수는 점 하나
         seen("hr-lines", ""),
         seen("hr-temp", num(r, "temp", "")),
         seen("hr-feel", num(r, "feel", "")),
@@ -189,9 +190,9 @@ window.TeukboRecords = (() => {
     // 옆으로 민 자리는 다시 그려도 그대로 둔다. 그 날을 처음 그릴 때는 눈여겨볼 시각이 가운데 오게 옮긴다
     scroller.addEventListener("scroll", () => { if (view.strip.key === key) view.strip.left = scroller.scrollLeft; }, { passive: true });
     const settle = () => {
-      if (!scroller.isConnected) return;
-      // 맨 끝까지 밀어도 왼쪽 끝이 칸 경계에 오게, 보이는 너비가 칸 너비의 배수가 아닌 만큼 끝에 빈자리를 둔다(끝 시각을 볼 때 왼쪽 글자가 잘리지 않게)
-      scroller.firstChild.style.width = `${24 * HOUR_COL + (HOUR_COL - (scroller.clientWidth % HOUR_COL)) % HOUR_COL}px`;
+      if (!scroller.isConnected || !scroller.clientWidth) return;  // 아직 그려지지 않았으면 자리를 잡지도, 적어 두지도 않는다(0 을 '민 자리'로 굳히지 않게)
+      // 맨 끝까지 밀어도 왼쪽 끝이 칸 경계에 오게 끝에 빈자리를 둔다: 끝 자리 = 24칸 + 빈자리 − 보이는 너비 가 칸 너비의 배수가 되려면 빈자리 = 보이는 너비를 칸 너비로 나눈 나머지
+      scroller.firstChild.style.width = `${24 * HOUR_COL + (scroller.clientWidth % HOUR_COL)}px`;
       if (view.strip.key === key && view.strip.left != null) { scroller.scrollLeft = view.strip.left; return; }
       view.strip = { key, left: null };
       scroller.scrollLeft = Math.max(0, Math.round(((peak ? peak.hour : 0) * HOUR_COL + HOUR_COL / 2 - scroller.clientWidth / 2) / HOUR_COL) * HOUR_COL);  // 칸 경계에 맞춘다(왼쪽 끝에서 글자가 잘리지 않게)
@@ -201,51 +202,66 @@ window.TeukboRecords = (() => {
     return strip;
   }
 
-  /** 그날의 숫자들 → { tiles: 숫자 칸들, peak: 띠에서 도드라지게 할 시각, note: 덧붙일 한 줄(없으면 null) }.
-   *  어디서 오나: 최저·최고기온, 강수량, 바람은 관측소 일자료(o). 그것이 없는 날(오늘, 관측소가 없는 지역)은 받은 시간별 값으로 적고, 그렇다고 한 줄(note)로 밝힌다.
+  /** 그날의 숫자들 → { tiles: 숫자 칸들, peak: 띠에서 도드라지게 할 시각, note: 덧붙일 한 줄(없으면 null), when: 비·눈이 온 시각대 글(없으면 "") }.
+   *  어디서 오나: 최저·최고기온, 강수량, 바람은 관측소 일자료(o). 그것이 없는 날(오늘, 관측소가 없는 지역)은 받은 시간별 값으로 적는다 — 이름을 다르게 붙이고
+   *  (최저기온 ↔ 기온 최저, 강수량 ↔ 강수 합계) 몇 시간치인지를 한 줄(note)로 밝힌다. 시간별 값을 더한 강수량·정시 풍속의 최대는 하루 값과 같은 것이 아니다.
    *  체감온도는 시간별 값에서만 나온다. 그날 전체의 체감 최저·최고는 서버가 실어 준 값(f)이 있을 때만 그대로 적는다 — 받은 시각이 모자란 날
-   *  (수집 첫날, 오늘, 수집이 멈췄던 날)에 받은 시각만으로 '그날의 최저'를 내세우지 않고, 이름에 '(N시간 중)'을 붙인다. */
-  function dayFacts(doc, ymd, rows, hdoc) {
+   *  (수집 첫날, 오늘, 수집이 멈췄던 날)에 받은 시각만으로 '그날의 최저'를 내세우지 않고, 이름에 '(N시간 중)'을 붙인다. N 은 체감온도가 있는 시각 수다.
+   *  하루 값과 체감온도가 함께 보이는 날에는 지점이 다르다는 것을 한 줄로 밝힌다(체감 최저가 최저기온보다 높게 보일 수 있다).
+   *  pending: 시간별 값을 받는 중 — 가지고 있는 하루 값은 먼저 보여 주고, 체감온도 자리는 잡아만 둔다. */
+  function dayFacts(doc, ymd, rows, hdoc, pending) {
     const day = doc.days[ymd] || {}, daily = Boolean(day.o), v = (name) => valueOf(doc, ymd, name);
     const low = !hdoc || hdoc.feel_stat !== "max";  // 겨울철 식을 쓰는 달은 가장 낮은 체감온도, 여름철 식을 쓰는 달은 가장 높은 체감온도를 적는다
     const whole = Array.isArray(day.f) && day.f.length === 4;  // 그날 전체의 값으로 볼 수 있는가
-    // 칸 하나: 이름 아래에 값. 이름 뒤에 덧붙는 말(more)은 좁은 화면에서 한 덩이로 줄이 바뀌고, 값 옆의 작은 글(tail)은 넓은 칸에서만 쓴다
-    const tile = (label, value, kind, more, tail) => h("div", { class: `rec-fact${kind ? ` ${kind}` : ""}` }, h("span", null, label, more ? [" ", h("i", { text: more })] : null), h("b", null, value, tail ? h("small", { text: ` ${tail}` }) : null));
+    const felt = rows.filter((r) => r.feel != null).length;  // 체감온도가 있는 시각 수(바람·습도가 빠진 시각은 값이 있어도 체감온도가 없다)
+    // 칸 하나: 이름 아래에 값. 이름과 그 뒤에 덧붙는 말(more)은 저마다 한 덩이라, 좁은 화면에서는 그 사이에서만 줄이 바뀐다
+    const tile = (label, value, kind, more) => h("div", { class: `rec-fact${kind ? ` ${kind}` : ""}` }, h("span", null, h("i", { text: label }), more ? [" ", h("i", { text: more })] : null), h("b", { text: value }));
     const tiles = [];
-    let peak = null;
+    let peak = null, feels = false;
+    if (pending && daily) tiles.push(tile("체감온도", "…", "strong"));  // 받은 뒤에 칸들이 밀리지 않게 자리만 잡아 둔다
     if (rows.length) {
       const name = `체감 ${low ? "최저" : "최고"}`;
       if (whole) {
         const [lo, loHour, hi, hiHour] = day.f, [value, at] = low ? [lo, loHour] : [hi, hiHour];
         peak = rows.find((r) => r.hour === at) || null;
         tiles.push(tile(`${name} · ${pad(at)}시`, `${fmt(value)}℃`, "strong"));
+        feels = true;
       } else {
         const got = extreme(rows, "feel", low ? -1 : 1);
         peak = got || extreme(rows, "temp", low ? -1 : 1);
-        if (got) tiles.push(tile(`${name} · ${pad(got.hour)}시`, `${fmt(got.feel)}℃`, "strong", `(${rows.length}시간 중)`));
+        if (got) { tiles.push(tile(`${name} · ${pad(got.hour)}시`, `${fmt(got.feel)}℃`, "strong", `(${felt}시간 중)`)); feels = true; }
       }
     }
-    if (daily) tiles.push(tile("최저기온", `${fmt(v("temp_min"))}℃`), tile("최고기온", `${fmt(v("temp_max"))}℃`));
-    else { const a = extreme(rows, "temp", -1), b = extreme(rows, "temp", 1); if (a && b) tiles.push(tile("기온 최저", `${fmt(a.temp)}℃`), tile("기온 최고", `${fmt(b.temp)}℃`)); }
+    if (daily) {
+      tiles.push(tile("최저기온", `${fmt(v("temp_min"))}℃`), tile("최고기온", `${fmt(v("temp_max"))}℃`), tile("강수량", v("rain") == null ? "–" : `${fmt(v("rain"))}mm`));
+      if (v("snow_new")) tiles.push(tile("새로 쌓인 눈", `${fmt(v("snow_new"))}cm`));
+      if (v("wind_max") != null) tiles.push(tile("최대풍속", `${fmt(v("wind_max"))}m/s`));
+      if (v("gust_max") != null) tiles.push(tile("순간풍속", `${fmt(v("gust_max"))}m/s`));
+    } else if (rows.length) {
+      const a = extreme(rows, "temp", -1), b = extreme(rows, "temp", 1), w = extreme(rows, "wind", 1);
+      const sum = rows.reduce((total, r) => (r.rain == null ? total : (total || 0) + r.rain), null);
+      if (a && b) tiles.push(tile("기온 최저", `${fmt(a.temp)}℃`), tile("기온 최고", `${fmt(b.temp)}℃`));
+      if (sum != null) tiles.push(tile("강수 합계", `${fmt(sum)}mm`));
+      if (w) tiles.push(tile("풍속 최대", `${fmt(w.wind)}m/s`));
+    }
     const kinds = new Map();  // 강수형태 이름 → 그 형태였던 시각들(비·눈이 섞인 날을 한 이름으로 뭉뚱그리지 않는다)
     for (const r of rows.filter(isWet)) { const name = wetName(r.pty); if (!kinds.has(name)) kinds.set(name, []); kinds.get(name).push(r.hour); }
-    const when = [...kinds].map(([name, hours]) => (kinds.size === 1 && name === "강수" ? hourSpans(hours) : `${name} ${hourSpans(hours)}`)).join(" · ");
-    const rain = daily ? v("rain") : rows.reduce((sum, r) => (r.rain == null ? sum : (sum || 0) + r.rain), null);
-    if (daily || rain != null || when) tiles.push(tile("강수량", rain == null ? "–" : `${fmt(rain)}mm`, when ? "wide" : "", null, when));
-    if (daily && v("snow_new")) tiles.push(tile("새로 쌓인 눈", `${fmt(v("snow_new"))}cm`));
-    if (daily) { if (v("wind_max") != null) tiles.push(tile("최대풍속", `${fmt(v("wind_max"))}m/s`)); if (v("gust_max") != null) tiles.push(tile("순간풍속", `${fmt(v("gust_max"))}m/s`)); }
-    else { const w = extreme(rows, "wind", 1); if (w) tiles.push(tile("바람 최대", `${fmt(w.wind)}m/s`)); }
+    const when = [...kinds].map(([name, hours]) => `${name} ${hourSpans(hours)}`).join(" · ");
 
-    const since = doc.hours && doc.hours.from, last = [doc.obs_to, doc.hours && doc.hours.to].filter(Boolean).sort().pop();  // 시간별 값의 첫날 · 값이 하나라도 있는 마지막 날
-    const note = day.h && !rows.length ? "시간대별 값을 불러오지 못했습니다. 날짜를 다시 눌러 보세요."
-      : !tiles.length ? (!last || ymd > last ? "이 날의 관측값은 아직 없습니다." : !doc.station && since && ymd < since ? `관측값은 ${dayLabel(since)}부터 있습니다.` : "이 날의 관측값은 없습니다.")
-      : !rows.length ? (since && ymd < since ? `시간대별 값은 ${dayLabel(since)}부터 있습니다.` : since ? "이 날은 시간대별 값을 받지 못했습니다." : null)
-      : !daily ? `${whole ? "시간대별 값" : `받은 ${rows.length}시간`} 기준입니다(${doc.station ? "하루 값은 아직 없음" : "가까운 관측소 없음"}).`
-      : !whole ? `시간대별 값은 ${rows.length}시간치만 있습니다.` : null;
-    return { tiles, peak, note };
+    const since = doc.hours && doc.hours.from, until = doc.hours && doc.hours.to;  // 시간별 값이 있는 첫날 · 마지막 날
+    const due = Boolean(doc.station) && (!doc.obs_to || ymd > doc.obs_to);  // 관측소 값이 아직 들어올 날인가(전날 것이 다음 날 오전에 들어온다)
+    let note = null;
+    if (pending) note = null;
+    else if (day.h && !rows.length) note = "시간대별 값을 불러오지 못했습니다. 날짜를 다시 누르면 다시 받습니다.";
+    else if (!tiles.length) note = due ? "관측소 값은 다음 날 오전에 들어옵니다." : !doc.station && since && ymd < since ? `관측값은 ${dayLabel(since)}부터 있습니다.` : !doc.station && until && ymd > until ? "이 날의 관측값은 아직 없습니다." : "이 날의 관측값은 없습니다.";
+    else if (!rows.length) note = since && ymd < since ? `시간대별 값은 ${dayLabel(since)}부터 있습니다.` : since ? "이 날은 시간대별 값을 받지 못했습니다." : null;
+    else if (!daily) note = `${rows.length < 24 ? `받은 ${rows.length}시간` : "시간대별 값"} 기준입니다(${due ? "관측소 값은 다음 날 오전에 들어옵니다" : doc.station ? "이 날 관측소 값 없음" : "가까운 관측소 없음"}).`;
+    else if (!feels) note = "이 날은 체감온도를 계산할 값이 없습니다.";
+    else if (doc.station) note = `체감온도 외의 숫자는 ${doc.station.name} 관측소(약 ${fmt(doc.station.km, 0)}km) 값입니다.`;
+    return { tiles, peak, note, when };
   }
 
-  /** 날짜를 누르면 그 아래에 뜨는 그날 칸: 날짜와 특보 → 그날의 숫자 → 시간대별 띠 → 표 복사. 한 덩어리로 그린다.
+  /** 날짜를 누르면 그 아래에 뜨는 그날 칸: 날짜와 특보 → 그날의 숫자 → 시간대별 띠(비·눈이 온 날은 그 시각대 한 줄과 함께) → 표 복사. 한 덩어리로 그린다.
    *  출처와 기간은 이 칸에 적지 않는다(기록 칸 맨 아래의 접힌 '자료' 칸에 모았다). */
   function renderDay(doc, ctx) {
     const ymd = view.day, count = (doc.days[ymd] || {}).h || 0, warns = warningsOn(doc, ymd, ctx);
@@ -255,14 +271,14 @@ window.TeukboRecords = (() => {
       warns.length ? h("ul", { class: "rec-warns" }, warns.map((w) => h("li", null, h("span", { class: `rec-tag lv-${w[1]}`, text: levelName(ctx, w[1]) }), h("b", { text: ` ${warnName(ctx, w)}` }),
         h("small", null, ` ${clock(w[2])} ~ ${w[3] ? `${clock(w[3])} · ${hoursBetween(w[2], w[3])}시간` : "계속"}`)))) : null);
     const hdoc = count ? loadHours(doc.id, ymd.slice(0, 7), ctx) : null;  // 시간별 값이 있는 날에만 그 달 파일을 받는다
-    if (hdoc === "loading") return put(box, h("div", { class: "skeleton", role: "status", "aria-label": "그날 값을 불러오는 중" }, h("span"), h("span"), h("span")));
-    const rows = hdoc ? hourRows(hdoc, ymd) : [];
-    const { tiles, peak, note } = dayFacts(doc, ymd, rows, hdoc);
-    put(box, tiles.length ? h("div", { class: "rec-facts" }, tiles) : null, note ? h("p", { class: "rec-note", text: note }) : null);
+    const pending = hdoc === "loading", rows = hdoc && !pending ? hourRows(hdoc, ymd) : [];
+    const { tiles, peak, note, when } = dayFacts(doc, ymd, rows, pending ? null : hdoc, pending);
+    put(box, tiles.length ? h("div", { class: "rec-facts" }, tiles) : null, note ? h("p", { class: "rec-note", text: note }) : null,
+      pending ? h("div", { class: "skeleton", role: "status", "aria-label": "시간대별 값을 불러오는 중" }, h("span"), h("span")) : null);
     if (!rows.length) return box;
     const where = `day|${ymd}`, said = tiles.map((node) => `${node.firstChild.textContent} ${node.lastChild.textContent}`).join(", ");
     return put(box,
-      hourStrip(rows, peak, `${dayLabel(ymd)} 시간대별. ${said}`, `${doc.id}|${ymd}`),
+      h("div", { class: "hr-box" }, when ? h("p", { class: "hr-when", text: when }) : null, hourStrip(rows, peak, `${dayLabel(ymd)} 시간대별. ${said}${when ? `. ${when}` : ""}`, `${doc.id}|${ymd}`)),
       h("div", { class: "rec-foot" }, h("button", { type: "button", class: "chip", "data-focus": "copy-day", onclick: () => copyText(dayTable(rows, ymd), ctx.again, where) }, "이 날 시간별 표 복사"),
         view.copied && view.copied.where === where ? h("span", { class: "rec-copied", role: "status", text: view.copied.text }) : null));
   }
@@ -309,7 +325,8 @@ window.TeukboRecords = (() => {
       const tag = !top ? "" : ctx.type ? levelName(ctx, top[1]) : `${typeName(ctx, top[0])}${new Set(warns.map((w) => w[0])).size > 1 ? "+" : ""}`;
       cells.push(h("button", { type: "button", class: `cal-day${top ? ` lv-${top[1]}` : ""}${ymd === view.day ? " picked" : ""}`, disabled: !inRange, "aria-pressed": String(ymd === view.day), style: `--i:${cells.length}`, "data-focus": `day:${ymd}`,
         "aria-label": `${dayLabel(ymd)}${warns.length ? `, ${[...new Set(warns.map((w) => warnName(ctx, w)))].join(", ")}` : ""}${val ? `, ${val.label}` : ""}${hourly ? ", 시간대별 값 있음" : ""}`,
-        onclick: () => { retryFailed(); view.day = ymd === view.day ? null : ymd; ctx.again(); } },
+        // 고른 날을 다시 누르면 닫는다. 다만 못 받은 것을 다시 받게 된 때에는 닫지 않는다('다시 누르면 다시 받습니다'가 한 번에 되게)
+        onclick: () => { const retry = retryFailed(); view.day = ymd === view.day && !retry ? null : ymd; ctx.again(); } },
       h("span", { class: "cal-num", text: String(d) }), h("span", { class: "cal-val", text: val ? val.text : "" }), h("span", { class: "cal-tag", text: tag }),
       hourly ? h("i", { class: "cal-dot", "aria-hidden": "true" }) : null));
     }
@@ -330,16 +347,16 @@ window.TeukboRecords = (() => {
       h("div", { class: "rec-foot" },
         h("button", { type: "button", class: "chip", "data-focus": "copy-month", onclick: () => copyText(monthTable(doc, ctx, span), ctx.again, where) }, "이 달 표 복사"),
         view.copied && view.copied.where === where ? h("span", { class: "rec-copied", role: "status", text: view.copied.text }) : null),
-      list.length ? ctx.fold("rec-list", `${scope} 발효 기록 모두 보기 (${list.length}건)`, h("ul", { class: "rec-list" }, list.map((e) => h("li", null,
+      list.length ? keyed(ctx.fold("rec-list", `${scope} 발효 기록 모두 보기 (${list.length}건)`, h("ul", { class: "rec-list" }, list.map((e) => h("li", null,
         h("button", { type: "button", class: "linklike", "data-focus": `ep:${e.w[0]}|${e.w[1]}|${e.w[2]}`, onclick: () => { view.month = e.first.slice(0, 7); view.day = e.first; view.slide = true; ctx.again(); } }, `${dayLabel(e.first)} ${warnName(ctx, e.w)}`),
-        h("small", null, ` ${clock(e.w[2])} ~ ${e.w[3] ? clock(e.w[3]) : "계속"}`))))) : null,
+        h("small", null, ` ${clock(e.w[2])} ~ ${e.w[3] ? clock(e.w[3]) : "계속"}`))))), "fold:list") : null,
       // 출처와 기간은 여기 한 곳에만 적는다(그날 칸마다 되풀이하지 않는다). 접어 두어도 '자료: 기상청'은 보인다
-      small(ctx.fold("rec-src", "자료: 기상청 — 출처와 기간", h("ul", { class: "fold-notes" }, [
+      keyed(small(ctx.fold("rec-src", "자료: 기상청 — 출처와 기간", h("ul", { class: "fold-notes" }, [
         doc.from ? `특보: 기상청 발표·해제 이력 — ${dayLabel(doc.from)}부터.` : null,
-        doc.station ? `하루 값(최저·최고기온, 강수량, 바람): 기상청 ${doc.station.name} 관측소(약 ${fmt(doc.station.km, 0)}km) 일자료${doc.obs_to ? ` — ${dayLabel(doc.obs_to)}까지` : ""}. 전날 것이 다음 날 오전에 들어옵니다.` : "가까운 관측소가 없어 하루 값은 시간대별 값으로 적습니다.",
+        doc.station ? `하루 값(최저·최고기온, 강수량, 바람): 기상청 ${doc.station.name} 관측소(약 ${fmt(doc.station.km, 0)}km) 일자료${doc.obs_to ? ` — ${dayLabel(doc.obs_to)}까지` : ""}. 전날 것이 다음 날 오전에 들어옵니다.` : doc.hours ? "가까운 관측소가 없어 하루 값은 시간대별 값으로 적습니다." : "가까운 관측소가 없어 하루 값이 없습니다.",
         doc.hours ? `시간대별 값과 체감온도: ${doc.hours.source || "기상청 초단기실황"} — ${dayLabel(doc.hours.from)}부터.` : null,
         doc.hours && doc.station ? "하루 값과 시간대별 값은 관측 지점이 달라 숫자가 조금 다를 수 있습니다." : null,
-      ].filter(Boolean).map((text) => h("li", { text }))))));
+      ].filter(Boolean).map((text) => h("li", { text }))))), "fold:src"));
     if (held) { const again = [...box.querySelectorAll("[data-focus]")].find((node) => node.getAttribute("data-focus") === held); if (again && !again.disabled) again.focus({ preventScroll: true }); }
   }
 
