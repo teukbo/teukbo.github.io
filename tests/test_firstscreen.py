@@ -150,8 +150,9 @@ class WorkRulesTest(unittest.TestCase):
         self.assertIn("if (tail) box.append(tail);", weather)
         self.assertIn(".weather > .work-tail {", style)
         # 접힌 한 줄이 작업 기준으로 가는 유일한 길 — 누르는 높이를 넉넉히(날씨 칸 끝에 있을 때도, 제 칸에 접혀 있을 때도 44px 이상)
-        self.assertIn(".work-tail > .fold > summary { min-height: 46px; margin: 0; }", style)
-        self.assertIn(".work > .fold > summary { min-height: 44px; margin: -8px 0;", style)
+        self.assertIn(".work-tail > .fold > summary { min-height: 46px; margin: 0; padding: 0; }", style)
+        # 제 칸에 접혀 있을 때는 글줄 자리를 그대로 두고 누르는 높이만 넓힌다: 바깥 −8px 을 안쪽 8px 이 메워야 제목이 두 줄일 때도 자리가 그대로다
+        self.assertIn(".work > .fold > summary { min-height: 44px; margin: -8px 0; padding: 8px 0;", style)
         self.assertLess(style.index(".work > .fold > summary { min-height: 44px;"), style.index(".work-tail > .fold > summary { min-height: 46px;"))  # 뒤에 있어야 이긴다
 
     def test_forecast_stays_on_screen_while_a_new_calculation_loads(self):
@@ -164,6 +165,14 @@ class WorkRulesTest(unittest.TestCase):
         self.assertIn("if (good) state.lastDetail.set(region.id, good);", detail)
         self.assertIn("fillWeather(region, !kept)", detail)  # 처음 받은 때에만 새로 나타나는 움직임
         self.assertIn('return kept || "loading";', detail)
+        # 다만 못 받아서 이전 예보를 쓰는 때에는 그렇다고 적고(머리말의 계산 시각은 새것이다), 자료를 다시 읽을 때마다 한 번 더 받아 본다
+        weather = script[script.index("function renderWeather(region, tail)"):script.index("// ------------------------------------------------------------ 작업 기준")]
+        self.assertIn("state.details.get(`${region.id}@${state.base.generated_at}`) === null && doc.generated_at && doc.generated_at !== state.base.generated_at", weather)
+        self.assertIn("새 예보를 받지 못해 ${fmtClock(doc.generated_at)}에 계산한 예보를 보여 줍니다.", weather)
+        loader = script[script.index("  async function load() {"):]
+        self.assertIn("for (const [key, doc] of state.details) if (doc === null) state.details.delete(key);", loader)
+        sky = script[script.index("function paintSky()"):script.index("// ------------------------------------------------------------ 과거 검증")]
+        self.assertIn('const doc = got && got !== "loading" ? got : region ? state.lastDetail.get(region.id) || got : null;', sky)  # "loading" 은 참으로 읽히므로 || 만으로는 안 된다
 
     def test_feel_temperature_series_reaches_the_screen(self):
         script = read("home.js")
@@ -233,6 +242,7 @@ class HoursScreenTest(unittest.TestCase):
             self.assertNotIn(rule, style, rule)
         self.assertIn(".rec-facts { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);", style)
         self.assertIn(".rec-fact span i { display: inline-block; font-style: normal; white-space: nowrap; }", style)  # 이름은 덩이째로만 줄이 바뀐다
+        self.assertIn("@media (max-width: 340px) { .rec-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }", style)  # 아주 좁은 화면은 한 줄에 둘씩
 
     def test_day_numbers_say_where_they_come_from(self):
         # 한 묶음이 된 숫자는 두 군데서 온다: 체감온도는 지역 격자의 시간별 값, 나머지는 관측소 일자료. 섞여 보이는 날에는 그렇다고 한 줄로 밝힌다
@@ -248,7 +258,8 @@ class HoursScreenTest(unittest.TestCase):
         self.assertLess(facts.index("} else if (rows.length) {"), hourly)  # 시간별 값으로 적는 칸은 관측소 값이 없을 때만
         self.assertIn("${rows.length < 24 ? `받은 ${rows.length}시간` : \"시간대별 값\"} 기준입니다(", facts)  # f 가 있어도 24시각이 아니면 시간 수를 적는다
         self.assertIn("관측소 값은 다음 날 오전에 들어옵니다", facts)  # 언제 들어오는지(최저기온을 적어야 하는 사람에게 필요한 말)
-        self.assertIn("const due = Boolean(doc.station) && (!doc.obs_to || ymd > doc.obs_to);", facts)
+        # '다음 날 오전에 들어온다'는 말은 자료가 있는 마지막 날과 그 전날에만(관측소 자료가 오래 끊겨도 지난 날까지 '들어옵니다'라고 하지 않는다)
+        self.assertIn("const due = Boolean(doc.station) && (!doc.obs_to || ymd > doc.obs_to) && Boolean(eve) && ymd >= eve;", facts)
         # 비·눈이 온 시각대는 시간별 값에서 나오므로 관측소의 강수량 칸에 붙이지 않고, 띠 위에 한 줄로 적는다(줄이 바뀌므로 길어도 잘리지 않는다)
         self.assertNotIn("wide", facts)
         day = script[script.index("function renderDay(doc, ctx)"):script.index("/** 기록 칸을 그린다.")]
@@ -267,7 +278,7 @@ class HoursScreenTest(unittest.TestCase):
         self.assertIn("Array.isArray(day.f) && day.f.length === 4", block)
         self.assertIn("const [lo, loHour, hi, hiHour] = day.f", block)
         self.assertIn("const felt = rows.filter((r) => r.feel != null).length;", block)
-        self.assertIn('"strong", `(${felt}시간 중)`', block)
+        self.assertIn('"strong", `${pad(got.hour)}시`, `(${felt}시간 중)`', block)
         self.assertIn('"이 날은 체감온도를 계산할 값이 없습니다."', block)
         self.assertNotIn("feel_min_hours", script)
         self.assertNotRegex(block, r"[<>]=?\s*(19|20)\b")  # 20시각 문턱을 화면에서 다시 따지지 않는다
@@ -291,8 +302,11 @@ class HoursScreenTest(unittest.TestCase):
         self.assertIn("if (relevant()) ctx.again();", cache)  # 다른 지역·달로 옮긴 뒤에 온 응답은 화면을 건드리지 않는다
         self.assertIn("stamp: state.base.generated_at", home)
         # 못 받은 것은 날짜를 다시 누르면 한 번 더 받는다 — 고른 날을 다시 눌러도 칸을 닫지 않고 바로 다시 받는다(두 번 눌러야 하던 것)
-        self.assertIn("onclick: () => { const retry = retryFailed(); view.day = ymd === view.day && !retry ? null : ymd; ctx.again(); }", script)
-        self.assertIn("날짜를 다시 누르면 다시 받습니다.", script)
+        # — 누른 날의 시간별 값을 못 받았을 때만(다른 달·다른 지역의 실패 때문에 닫는 누름이 먹히지 않던 문제), 계속 못 받는 날은 그다음 누름에 닫힌다.
+        self.assertIn("const retry = retryFailed(`${doc.id}|${ymd.slice(0, 7)}`) && view.retried !== ymd; view.retried = retry ? ymd : null; view.day = ymd === view.day && !retry ? null : ymd;", script)
+        self.assertIn("if (store === hourDocs && key === own) mine = true;", script)
+        # 달 파일은 받았는데 그 날이 빠진 때에는 '다시 받습니다'라고 하지 않는다(다시 눌러도 달라지지 않는다)
+        self.assertIn('note = hdoc ? "이 날은 시간대별 값을 받지 못했습니다." : "시간대별 값을 불러오지 못했습니다. 날짜를 다시 누르면 다시 받습니다.";', script)
         self.assertIn("entry.doc === null && !entry.busy", script)
 
     def test_redraw_keeps_focus_and_cells_are_named_for_screen_readers(self):
@@ -343,6 +357,9 @@ class HoursScreenTest(unittest.TestCase):
         self.assertIn("if (!scroller.isConnected || !scroller.clientWidth) return;", strip)  # 아직 그려지지 않은 때의 0 을 '민 자리'로 굳히지 않는다
         # 다시 그리며 떼어 낸 띠가 뒤늦게 알리는 scroll(자리 0)을 '민 자리'로 적지 않는다 — 처음 열 때 띠가 가끔 00시에 서 있던 까닭(기록을 끼워 넣어 확인)
         self.assertIn("if (scroller.isConnected && view.strip.key === key) view.strip.left = scroller.scrollLeft;", strip)
+        # 화면을 돌리거나 창 크기를 바꿔도 끝의 빈자리를 다시 재고 칸 경계에 맞춘다(다시 그릴 때까지 잘려 있지 않게)
+        self.assertIn('window.addEventListener("resize", () => {', script)
+        self.assertIn("scroller.scrollLeft = Math.round(scroller.scrollLeft / HOUR_COL) * HOUR_COL;", script)
         self.assertIn(".hr-box { margin-top: 14px;", style)
         self.assertIn(".hr-when {", style)
         self.assertIn("값 없음", strip)  # 값이 없는 시각은 칸을 비우고 그렇게 알린다

@@ -22,7 +22,7 @@ window.TeukboRecords = (() => {
   };
   const docs = new Map();  // 지역 id → { doc: 기록(못 받았으면 null, 아직이면 undefined), stamp: 받을 때의 계산 시각, busy: 받는 중 }
   const hourDocs = new Map();  // `${지역 id}|${연-월}` → 같은 꼴(시간별 한 달 파일)
-  const view = { want: null, region: null, month: null, day: null, type: undefined, copied: null, strip: { key: "", left: null } };  // want: 지금 그리려는 지역  // 보고 있는 달·고른 날(지역이나 종류가 바뀌면 다시 잡는다)
+  const view = { want: null, region: null, month: null, day: null, type: undefined, copied: null, retried: null, scroller: null, strip: { key: "", left: null } };  // want: 지금 그리려는 지역  // 보고 있는 달·고른 날(지역이나 종류가 바뀌면 다시 잡는다)
 
   const put = (node, ...kids) => { node.append(...kids.flat(Infinity).filter((kid) => kid != null && kid !== false)); return node; };
   const small = (node) => { node.classList.add("fold-small"); return node; };  // 접힌 칸의 제목을 작고 옅게(출처처럼 늘 눌러 볼 것은 아닌 칸)
@@ -54,8 +54,9 @@ window.TeukboRecords = (() => {
     return entry.doc === undefined ? "loading" : entry.doc;
   }
   const load = (id, ctx) => cached(docs, id, `data/records/${encodeURIComponent(id)}.json`, ctx, () => view.want === id);
-  /** 못 받은 것은 날짜를 다시 누를 때 한 번 더 받아 본다(실패를 탭이 닫힐 때까지 굳히지 않는다). 버린 것이 있었는지를 돌려준다. */
-  const retryFailed = () => { let dropped = false; for (const store of [docs, hourDocs]) for (const [key, entry] of store) if (entry.doc === null && !entry.busy) { store.delete(key); dropped = true; } return dropped; };
+  /** 못 받은 것은 날짜를 다시 누를 때 한 번 더 받아 본다(실패를 탭이 닫힐 때까지 굳히지 않는다).
+   *  own: 누른 날의 시간별 한 달 파일 열쇠 — 버린 것 가운데 그것이 있었는지를 돌려준다(다른 달·다른 지역의 실패는 누른 날과 상관없다). */
+  const retryFailed = (own) => { let mine = false; for (const store of [docs, hourDocs]) for (const [key, entry] of store) if (entry.doc === null && !entry.busy) { store.delete(key); if (store === hourDocs && key === own) mine = true; } return mine; };
 
   /** 그 날의 값을 이름으로 꺼낸다. 체감온도(feel_min·feel_max)는 시간별 값으로 구한 그날의 최저·최고(f)에서, 나머지는 관측소 일자료(o)에서. */
   const valueOf = (doc, ymd, name) => {
@@ -199,9 +200,17 @@ window.TeukboRecords = (() => {
       scroller.scrollLeft = Math.max(0, Math.round(((peak ? peak.hour : 0) * HOUR_COL + HOUR_COL / 2 - scroller.clientWidth / 2) / HOUR_COL) * HOUR_COL);  // 칸 경계에 맞춘다(왼쪽 끝에서 글자가 잘리지 않게)
       view.strip.left = scroller.scrollLeft;
     };
+    view.scroller = scroller;
     (window.requestAnimationFrame || setTimeout)(settle);
     return strip;
   }
+  // 화면을 돌리거나 창 크기를 바꾸면 띠의 보이는 너비가 달라진다: 끝의 빈자리를 다시 재고, 민 자리를 가까운 칸 경계로 맞춘다(다시 그릴 때까지 왼쪽 글자가 잘려 있지 않게)
+  window.addEventListener("resize", () => {
+    const scroller = view.scroller;
+    if (!scroller || !scroller.isConnected || !scroller.clientWidth) return;
+    scroller.firstChild.style.width = `${24 * HOUR_COL + (scroller.clientWidth % HOUR_COL)}px`;
+    scroller.scrollLeft = Math.round(scroller.scrollLeft / HOUR_COL) * HOUR_COL;
+  });
 
   /** 그날의 숫자들 → { tiles: 숫자 칸들, peak: 띠에서 도드라지게 할 시각, note: 덧붙일 한 줄(없으면 null), when: 비·눈이 온 시각대 글(없으면 "") }.
    *  어디서 오나: 최저·최고기온, 강수량, 바람은 관측소 일자료(o). 그것이 없는 날(오늘, 관측소가 없는 지역)은 받은 시간별 값으로 적는다 — 이름을 다르게 붙이고
@@ -215,8 +224,8 @@ window.TeukboRecords = (() => {
     const low = !hdoc || hdoc.feel_stat !== "max";  // 겨울철 식을 쓰는 달은 가장 낮은 체감온도, 여름철 식을 쓰는 달은 가장 높은 체감온도를 적는다
     const whole = Array.isArray(day.f) && day.f.length === 4;  // 그날 전체의 값으로 볼 수 있는가
     const felt = rows.filter((r) => r.feel != null).length;  // 체감온도가 있는 시각 수(바람·습도가 빠진 시각은 값이 있어도 체감온도가 없다)
-    // 칸 하나: 이름 아래에 값. 이름과 그 뒤에 덧붙는 말(more)은 저마다 한 덩이라, 좁은 화면에서는 그 사이에서만 줄이 바뀐다
-    const tile = (label, value, kind, more) => h("div", { class: `rec-fact${kind ? ` ${kind}` : ""}` }, h("span", null, h("i", { text: label }), more ? [" ", h("i", { text: more })] : null), h("b", { text: value }));
+    // 칸 하나: 이름 아래에 값. 이름과 그 뒤에 덧붙는 말들(more — 시각, 받은 시간 수)은 저마다 한 덩이라, 좁은 화면이나 큰 글씨에서는 덩이 사이에서만 줄이 바뀐다
+    const tile = (label, value, kind, ...more) => h("div", { class: `rec-fact${kind ? ` ${kind}` : ""}` }, h("span", null, h("i", { text: label }), more.map((text) => [" ", h("i", { text })])), h("b", { text: value }));
     const tiles = [];
     let peak = null, feels = false;
     if (pending && daily) tiles.push(tile("체감온도", "…", "strong"));  // 받은 뒤에 칸들이 밀리지 않게 자리만 잡아 둔다
@@ -225,12 +234,12 @@ window.TeukboRecords = (() => {
       if (whole) {
         const [lo, loHour, hi, hiHour] = day.f, [value, at] = low ? [lo, loHour] : [hi, hiHour];
         peak = rows.find((r) => r.hour === at) || null;
-        tiles.push(tile(`${name} · ${pad(at)}시`, `${fmt(value)}℃`, "strong"));
+        tiles.push(tile(name, `${fmt(value)}℃`, "strong", `${pad(at)}시`));
         feels = true;
       } else {
         const got = extreme(rows, "feel", low ? -1 : 1);
         peak = got || extreme(rows, "temp", low ? -1 : 1);
-        if (got) { tiles.push(tile(`${name} · ${pad(got.hour)}시`, `${fmt(got.feel)}℃`, "strong", `(${felt}시간 중)`)); feels = true; }
+        if (got) { tiles.push(tile(name, `${fmt(got.feel)}℃`, "strong", `${pad(got.hour)}시`, `(${felt}시간 중)`)); feels = true; }
       }
     }
     if (daily) {
@@ -250,10 +259,12 @@ window.TeukboRecords = (() => {
     const when = [...kinds].map(([name, hours]) => `${name} ${hourSpans(hours)}`).join(" · ");
 
     const since = doc.hours && doc.hours.from, until = doc.hours && doc.hours.to;  // 시간별 값이 있는 첫날 · 마지막 날
-    const due = Boolean(doc.station) && (!doc.obs_to || ymd > doc.obs_to);  // 관측소 값이 아직 들어올 날인가(전날 것이 다음 날 오전에 들어온다)
+    // 관측소 값이 아직 들어올 날인가: 전날 것이 다음 날 오전에 들어오므로, 자료가 있는 마지막 날과 그 전날만 '들어올 날'이다(관측소 자료가 오래 끊긴 때 지난 날까지 '들어옵니다'라고 하지 않게)
+    const newest = [doc.to, doc.obs_to, until].filter(Boolean).sort().pop(), eve = newest ? new Date(Date.parse(`${newest}T00:00:00Z`) - 86400000).toISOString().slice(0, 10) : null;
+    const due = Boolean(doc.station) && (!doc.obs_to || ymd > doc.obs_to) && Boolean(eve) && ymd >= eve;
     let note = null;
     if (pending) note = null;
-    else if (day.h && !rows.length) note = "시간대별 값을 불러오지 못했습니다. 날짜를 다시 누르면 다시 받습니다.";
+    else if (day.h && !rows.length) note = hdoc ? "이 날은 시간대별 값을 받지 못했습니다." : "시간대별 값을 불러오지 못했습니다. 날짜를 다시 누르면 다시 받습니다.";  // 달 파일을 못 받은 때에만 '다시 받습니다'(받았는데 그 날이 빠진 때에는 다시 눌러도 달라지지 않는다)
     else if (!tiles.length) note = due ? "관측소 값은 다음 날 오전에 들어옵니다." : !doc.station && since && ymd < since ? `관측값은 ${dayLabel(since)}부터 있습니다.` : !doc.station && until && ymd > until ? "이 날의 관측값은 아직 없습니다." : "이 날의 관측값은 없습니다.";
     else if (!rows.length) note = since && ymd < since ? `시간대별 값은 ${dayLabel(since)}부터 있습니다.` : since ? "이 날은 시간대별 값을 받지 못했습니다." : null;
     else if (!daily) note = `${rows.length < 24 ? `받은 ${rows.length}시간` : "시간대별 값"} 기준입니다(${due ? "관측소 값은 다음 날 오전" : doc.station ? "이 날 관측소 값 없음" : "가까운 관측소 없음"}).`;
@@ -326,8 +337,9 @@ window.TeukboRecords = (() => {
       const tag = !top ? "" : ctx.type ? levelName(ctx, top[1]) : `${typeName(ctx, top[0])}${new Set(warns.map((w) => w[0])).size > 1 ? "+" : ""}`;
       cells.push(h("button", { type: "button", class: `cal-day${top ? ` lv-${top[1]}` : ""}${ymd === view.day ? " picked" : ""}`, disabled: !inRange, "aria-pressed": String(ymd === view.day), style: `--i:${cells.length}`, "data-focus": `day:${ymd}`,
         "aria-label": `${dayLabel(ymd)}${warns.length ? `, ${[...new Set(warns.map((w) => warnName(ctx, w)))].join(", ")}` : ""}${val ? `, ${val.label}` : ""}${hourly ? ", 시간대별 값 있음" : ""}`,
-        // 고른 날을 다시 누르면 닫는다. 다만 못 받은 것을 다시 받게 된 때에는 닫지 않는다('다시 누르면 다시 받습니다'가 한 번에 되게)
-        onclick: () => { const retry = retryFailed(); view.day = ymd === view.day && !retry ? null : ymd; ctx.again(); } },
+        // 고른 날을 다시 누르면 닫는다. 다만 그 날의 시간별 값을 못 받아 다시 받게 된 때에는 한 번 닫지 않는다('다시 누르면 다시 받습니다'가 한 번에 되게).
+        // 계속 못 받는 날은 그다음 누름에 닫힌다(닫을 수 없는 칸이 되지 않게).
+        onclick: () => { const retry = retryFailed(`${doc.id}|${ymd.slice(0, 7)}`) && view.retried !== ymd; view.retried = retry ? ymd : null; view.day = ymd === view.day && !retry ? null : ymd; ctx.again(); } },
       h("span", { class: "cal-num", text: String(d) }), h("span", { class: "cal-val", text: val ? val.text : "" }), h("span", { class: "cal-tag", text: tag }),
       hourly ? h("i", { class: "cal-dot", "aria-hidden": "true" }) : null));
     }

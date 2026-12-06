@@ -1191,11 +1191,12 @@ button.hz-row { cursor: pointer; }
 body.home .result .when { font-size: 16.5px; }
 .work > .fold { margin-top: 0; border-top: 0; }
 /* 접힌 채로 제 칸에 있을 때: 글줄은 그대로 두고 누르는 높이만 위아래로 8px 씩 넓힌다(칸의 안쪽 여백을 쓴다) */
-.work > .fold > summary { min-height: 44px; margin: -8px 0; padding: 0; font-size: 15px; }
+.work > .fold > summary { min-height: 44px; margin: -8px 0; padding: 8px 0; font-size: 15px; }  /* 안쪽 여백 8px 이 바깥 −8px 을 메운다: 제목이 두 줄이어도 글줄 자리가 그대로 */
 .work > .fold > .fold-body { padding: 4px 0 0; }
 /* 해당하는 단계가 없는 날: 날씨 칸 끝에 접힌 한 줄로 붙는다(칸을 따로 차지하지 않는다) */
 .weather > .work-tail { margin-top: 8px; border-top: 1px solid var(--border); }
-.work-tail > .fold > summary { min-height: 46px; margin: 0; }  /* 이 한 줄이 작업 기준으로 가는 유일한 길이라, 누르는 높이를 다른 접힌 칸만큼 */
+.weather-stale { margin: 6px 0 0; color: #ffe08a; font-size: 12.5px; word-break: keep-all; }  /* 새 예보를 못 받아 이전 예보를 보여 줄 때의 한 줄 */
+.work-tail > .fold > summary { min-height: 46px; margin: 0; padding: 0; }  /* 이 한 줄이 작업 기준으로 가는 유일한 길이라, 누르는 높이를 다른 접힌 칸만큼 */
 
 /* 특보 기록(records.js): 한 달 달력 — 칸마다 날짜 · 관측값 · 특보 단계 띠 */
 body.home .records h2 { margin: 0 0 8px; font-size: 17px; }
@@ -1238,6 +1239,7 @@ body.home .records h2 { margin: 0 0 8px; font-size: 17px; }
 .rec-fact span i { display: inline-block; font-style: normal; white-space: nowrap; }
 .rec-fact b { font-size: 15.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rec-fact.strong b { font-size: 19px; }
+@media (max-width: 340px) { .rec-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }  /* 아주 좁은 화면: 한 줄에 둘씩(글씨를 키워도 이웃 칸과 겹치지 않게) */
 .rec-note { margin: 10px 0 0; color: var(--ink-2); font-size: 12.5px; word-break: keep-all; }
 .rec-none { margin: 10px 0 0; color: var(--ink-2); font-size: 14px; word-break: keep-all; }
 .rec-list { margin: 0; padding: 0; list-style: none; }

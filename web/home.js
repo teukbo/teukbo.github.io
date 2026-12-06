@@ -273,7 +273,8 @@
   /** 고른 지역의 시간별 예보를 받아 둔다. 처음이면 받기 시작하고, 받으면 화면을 다시 그린다. */
   /** 고른 지역의 시간별 예보. 받는 중이면 "loading", 못 받았으면 null.
    *  새 계산이 나와 다시 받는 동안(또는 다시 받기에 실패했을 때)에는 가지고 있던 예보를 그대로 돌려준다 — 3시간마다 날씨 칸이 뼈대만 남았다가
-   *  다시 차오르며 화면이 출렁이지 않게. 지나간 시각은 weatherOf 가 빼므로 묵은 예보를 잠깐 써도 지난 값을 보여 주지 않는다. */
+   *  다시 차오르며 화면이 출렁이지 않게. 지나간 시각은 weatherOf 가 빼므로 묵은 예보를 잠깐 써도 지난 값을 보여 주지 않는다.
+   *  못 받아서 이전 예보를 쓰는 때에는 날씨 칸에 그렇다고 적고(renderWeather), 자료를 다시 읽을 때마다 한 번 더 받아 본다(load). */
   function detailOf(region) {
     const key = `${region.id}@${state.base.generated_at}`, kept = state.lastDetail.get(region.id) || null;
     if (state.details.has(key)) { const got = state.details.get(key); return got && got !== "loading" ? got : kept || got; }
@@ -403,6 +404,8 @@
     if (doc === "loading") return put(box, h("p", { class: "glass-title" }, "날씨"), h("div", { class: "skeleton", role: "status", "aria-label": "날씨를 불러오는 중" }, h("span"), h("span"), h("span")));
     const w = weatherOf(doc), lines = [];
     box.append(h("p", { class: "glass-title" }, "날씨", h("small", null, ` 지금부터 ${whenText(w.until)}까지 · 예보들의 중간값`)));
+    // 새 계산의 예보를 받지 못해 이전 것을 보여 주는 때에는 그렇다고 적는다(머리말의 계산 시각은 새것인데 날씨는 이전 것이므로)
+    if (state.details.get(`${region.id}@${state.base.generated_at}`) === null && doc.generated_at && doc.generated_at !== state.base.generated_at) box.append(h("p", { class: "weather-stale", text: `새 예보를 받지 못해 ${fmtClock(doc.generated_at)}에 계산한 예보를 보여 줍니다.` }));
     if (w.rain) lines.push(h("li", null, h("span", { class: "name", text: "비" }), h("b", { text: rainText(w, true) }), w.rain.wet ? h("small", null, `예보 ${w.rain.models}개 중 ${w.rain.wet}개가 비 예상`) : null));
     if (w.snow && w.snow.wet) lines.push(h("li", null, h("span", { class: "name", text: "눈" }), h("b", { text: `최대 ${mm(w.snow.max)}cm` }), h("small", null, `예보 ${w.snow.models}개 중 ${w.snow.wet}개가 눈 예상(24시간 신적설)`)));
     if (w.tempMin && w.tempMax) lines.push(h("li", null, h("span", { class: "name", text: "기온" }), h("b", { text: `${Math.round(w.tempMin.v)}~${Math.round(w.tempMax.v)}℃` }), h("small", null, `최저 ${whenText(w.tempMin.t)} · 최고 ${whenText(w.tempMax.t)}`)));
@@ -508,7 +511,8 @@
   function paintSky() {
     const region = regionOf(state.region), hour = new Date(Date.now() + 9 * 3600 * 1000).getUTCHours();
     let sky = hour >= 6 && hour < 19 ? "day" : "night";
-    const doc = region ? state.details.get(`${region.id}@${state.base.generated_at}`) || state.lastDetail.get(region.id) : null;  // 받는 중이면 가지고 있던 예보로(하늘이 잠깐 바뀌었다 돌아오지 않게)
+    const got = region ? state.details.get(`${region.id}@${state.base.generated_at}`) : null;
+    const doc = got && got !== "loading" ? got : region ? state.lastDetail.get(region.id) || got : null;  // 받는 중이거나 못 받았으면 가지고 있던 예보로(하늘이 잠깐 바뀌었다 돌아오지 않게)
     if (doc && doc !== "loading") { const first = weatherOf(doc).blocks[0]; if (first && (first.mm || 0) >= 0.5) sky = "rain"; }
     let grade = "low";
     if (region) grade = gradeOn(region);
@@ -936,6 +940,7 @@
       state.longRain = longRain || state.longRain;
       state.rail = Array.isArray(rail) ? rail : []; state.stationList = Array.isArray(stations) ? stations : [];
       const first = !state.base;
+      for (const [key, doc] of state.details) if (doc === null) state.details.delete(key);  // 못 받은 시간별 예보는 자료를 다시 읽을 때마다 한 번 더 받아 본다(다음 계산까지 3시간을 기다리지 않게)
       state.base = latest; state.zones = zones;
       state.latest = Live.applyToLatest(latest, state.live, (latest.live || {}).stale_after_minutes || 30);
       if (first) {
