@@ -32,7 +32,7 @@
   const state = { base: null, latest: null, live: null, zones: null, proof: null, longRain: null, work: null, openFolds: new Set(), region: null, type: null, scene: null, query: "", paths: new Map(), centers: new Map(), labels: new Map(), svg: null, overlay: null, wideBox: null, liveTimer: null,
     rail: [], stations: [], stationsOf: new Map(),
     view: null,  // 지도를 직접 확대·이동했을 때의 보는 범위 [x, y, w, h]. null 이면 기본 범위(전국 또는 고른 지역 둘레)
-    details: new Map() };  // `${지역 id}@${계산 시각}` → 시간별 예보(받는 중이면 "loading", 못 받았으면 null)  // stations: [{name, x, y, region}], stationsOf: 지역 id → 그 지역의 역 이름들
+    details: new Map(), lastDetail: new Map() };  // details: `${지역 id}@${계산 시각}` → 시간별 예보(받는 중이면 "loading", 못 받았으면 null) · lastDetail: 지역 id → 마지막으로 받은 예보  // stations: [{name, x, y, region}], stationsOf: 지역 id → 그 지역의 역 이름들
 
   const put = (node, ...kids) => { node.append(...kids.flat(Infinity).filter((kid) => kid != null && kid !== false)); return node; };
   const plain = (text) => String(text || "").replace(/[\s()·.]/g, "").toLowerCase();
@@ -271,15 +271,21 @@
   // ------------------------------------------------------------ 날씨(앞으로 48시간)
 
   /** 고른 지역의 시간별 예보를 받아 둔다. 처음이면 받기 시작하고, 받으면 화면을 다시 그린다. */
+  /** 고른 지역의 시간별 예보. 받는 중이면 "loading", 못 받았으면 null.
+   *  새 계산이 나와 다시 받는 동안(또는 다시 받기에 실패했을 때)에는 가지고 있던 예보를 그대로 돌려준다 — 3시간마다 날씨 칸이 뼈대만 남았다가
+   *  다시 차오르며 화면이 출렁이지 않게. 지나간 시각은 weatherOf 가 빼므로 묵은 예보를 잠깐 써도 지난 값을 보여 주지 않는다.
+   *  못 받아서 이전 예보를 쓰는 때에는 날씨 칸에 그렇다고 적고(renderWeather), 자료를 다시 읽을 때마다 한 번 더 받아 본다(load). */
   function detailOf(region) {
-    const key = `${region.id}@${state.base.generated_at}`;
-    if (state.details.has(key)) return state.details.get(key);
+    const key = `${region.id}@${state.base.generated_at}`, kept = state.lastDetail.get(region.id) || null;
+    if (state.details.has(key)) { const got = state.details.get(key); return got && got !== "loading" ? got : kept || got; }
     state.details.set(key, "loading");
     getJson(`data/detail/${encodeURIComponent(region.id)}.json`).then((doc) => doc, () => null).then((doc) => {
-      state.details.set(key, doc && Array.isArray(doc.times) && doc.series ? doc : null);
-      if (state.region === region.id) { fillWeather(region, true); paintSky(); }  // 가능성의 머리는 그대로 두고 날씨에 기대는 칸만 채운다
+      const good = doc && Array.isArray(doc.times) && doc.series ? doc : null;
+      state.details.set(key, good);
+      if (good) state.lastDetail.set(region.id, good);
+      if (state.region === region.id) { fillWeather(region, !kept); paintSky(); }  // 가능성의 머리는 그대로 두고 날씨에 기대는 칸만 채운다(처음 받은 때에만 새로 나타나게)
     });
-    return "loading";
+    return kept || "loading";
   }
 
   const median = (values) => { const v = values.filter((x) => x != null && Number.isFinite(x)).sort((a, b) => a - b); return v.length ? (v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2) : null; };
@@ -390,22 +396,25 @@
         columns));
   }
 
-  /** 날씨 카드: 비·눈·기온·바람 한 줄씩과 시간대별 줄 */
-  function renderWeather(region) {
+  /** 날씨 카드: 비·눈·기온·바람 한 줄씩과 시간대별 줄. tail: 카드 끝에 붙일 것(해당하는 단계가 없는 날의 접힌 작업 기준 — renderWork) */
+  function renderWeather(region, tail) {
     const doc = detailOf(region);
     if (!doc) return null;
     const box = h("section", { class: "glass weather", "aria-label": "날씨" });
     if (doc === "loading") return put(box, h("p", { class: "glass-title" }, "날씨"), h("div", { class: "skeleton", role: "status", "aria-label": "날씨를 불러오는 중" }, h("span"), h("span"), h("span")));
     const w = weatherOf(doc), lines = [];
     box.append(h("p", { class: "glass-title" }, "날씨", h("small", null, ` 지금부터 ${whenText(w.until)}까지 · 예보들의 중간값`)));
+    // 새 계산의 예보를 받지 못해 이전 것을 보여 주는 때에는 그렇다고 적는다(머리말의 계산 시각은 새것인데 날씨는 이전 것이므로)
+    if (state.details.get(`${region.id}@${state.base.generated_at}`) === null && doc.generated_at && doc.generated_at !== state.base.generated_at) box.append(h("p", { class: "weather-stale", text: `새 예보를 받지 못해 ${fmtClock(doc.generated_at)}에 계산한 예보를 보여 줍니다.` }));
     if (w.rain) lines.push(h("li", null, h("span", { class: "name", text: "비" }), h("b", { text: rainText(w, true) }), w.rain.wet ? h("small", null, `예보 ${w.rain.models}개 중 ${w.rain.wet}개가 비 예상`) : null));
     if (w.snow && w.snow.wet) lines.push(h("li", null, h("span", { class: "name", text: "눈" }), h("b", { text: `최대 ${mm(w.snow.max)}cm` }), h("small", null, `예보 ${w.snow.models}개 중 ${w.snow.wet}개가 눈 예상(24시간 신적설)`)));
     if (w.tempMin && w.tempMax) lines.push(h("li", null, h("span", { class: "name", text: "기온" }), h("b", { text: `${Math.round(w.tempMin.v)}~${Math.round(w.tempMax.v)}℃` }), h("small", null, `최저 ${whenText(w.tempMin.t)} · 최고 ${whenText(w.tempMax.t)}`)));
-    if (w.feelMin && w.feelMax) lines.push(h("li", null, h("span", { class: "name", text: "체감" }), h("b", { text: `${Math.round(w.feelMin.v)}~${Math.round(w.feelMax.v)}℃` }), h("small", null, `가장 낮을 때 ${whenText(w.feelMin.t)} · 가장 높을 때 ${whenText(w.feelMax.t)}`)));
+    if (w.feelMin && w.feelMax) lines.push(h("li", null, h("span", { class: "name", text: "체감" }), h("b", { text: `${Math.round(w.feelMin.v)}~${Math.round(w.feelMax.v)}℃` }), h("small", null, `최저 ${whenText(w.feelMin.t)} · 최고 ${whenText(w.feelMax.t)}`)));
     if (w.wind) lines.push(h("li", null, h("span", { class: "name", text: "바람" }), h("b", { text: `최대 ${Math.round(w.wind.v)}m/s` }), h("small", null, `${whenText(w.wind.t)}${w.gust ? ` · 순간 ${Math.round(w.gust.v)}m/s` : ""}`)));
     if (!lines.length) return null;
     if (w.blocks.length) box.append(hourStrip(w));
     box.append(h("ul", { class: "weather-lines" }, lines));
+    if (tail) box.append(tail);
     return box;
   }
 
@@ -421,7 +430,10 @@
 
   /** 폭염·한파 때의 작업 기준. 기준(단계·문구·출처)은 모두 받아 온 자료(work_rules.json)에서 읽는다 — 화면 코드에 수치를 적지 않는다.
    *  단계는 두 가지 꼴이다: 체감온도가 얼마 이상/이하(min·max)이면 해당하는 것, 특보 단계(level)가 발효·예상되면 해당하는 것.
-   *  한파·폭염을 골랐으면 그 기준을 펼쳐서, 전체를 볼 때는 제철인 기준만 접어서 보여 준다. */
+   *  한파·폭염을 골랐으면 그 기준을, 전체를 볼 때는 제철인 기준을 보여 준다.
+   *  돌려주는 것: { card } 따로 두는 칸 — 눈여겨볼 것이 있을 때(해당하는 단계가 있거나, 그 특보가 발효 중·예비특보이거나 가능성이 '주의' 이상). 고른 종류면 펼쳐서, 전체를 볼 때는 접어서 제목에 적는다.
+   *             { tail } 날씨 칸 끝에 붙이는 접힌 한 줄 — 눈여겨볼 것이 없을 때. 체감온도는 바로 위 날씨 칸에 있으므로 칸을 따로 차지하지 않는다(2026-11-26 간소화).
+   *  예보를 받는 중이고 눈여겨볼 단계도 없으면 아무것도 돌려주지 않는다(칸이 떴다가 접히며 화면이 출렁이지 않게 — 받은 뒤에 붙는다). */
   function renderWork(region) {
     const rules = state.work, doc = detailOf(region);
     if (!rules || !Array.isArray(rules.guides)) return null;
@@ -431,21 +443,22 @@
     const w = doc && doc !== "loading" ? weatherOf(doc) : null, metric = guide.metric || {}, unit = metric.unit || "℃";
     const extreme = w ? (metric.stat === "min" ? w.feelMin : w.feelMax) : null, sm = typeSummary(region, guide.type);
     const kindName = (kind) => (rules.kinds || {})[kind] || kind || "";
-    let reached = null;  // 지금 예보로 해당하는 가장 높은 단계
+    // 특보 한 줄의 상태 → [단계 칸의 모양("on" 해당 · "near" 가능성이 '주의' 이상 · "" 그 밖), 덧붙일 말]
+    const warnState = (sum) => (!sum ? ["", ""] : sum.g === "active" ? ["on", "발효 중"] : sum.official ? ["on", "예비특보"]
+      : RANK[sum.g] >= RANK.caution ? ["near", `가능성 ${sum.p == null ? "" : `${sum.p}% `}${GRADE[sum.g]}`] : ["", sum.p != null ? `가능성 ${sum.p}%` : ""]);
+    let reached = null, near = null;  // 지금 예보로 해당하는 가장 높은 단계 · 해당하지는 않지만 가능성이 '주의' 이상인 가장 높은 단계([단계, 덧붙일 말])
     const stages = (guide.stages || []).map((stage) => {
       let state_ = "", note = "";
       if (stage.level) {
-        const row = sm && sm.rows.find((x) => x.hazard.level === stage.level), sum = row && row.sum;
-        if (sum && sum.g === "active") { state_ = "on"; note = "발효 중"; }
-        else if (sum && sum.official) { state_ = "on"; note = "예비특보"; }
-        else if (sum && RANK[sum.g] >= RANK.caution) { state_ = "near"; note = `가능성 ${sum.p == null ? "" : `${sum.p}% `}${GRADE[sum.g]}`; }
-        else if (sum && sum.p != null) note = `가능성 ${sum.p}%`;
+        const row = sm && sm.rows.find((x) => x.hazard.level === stage.level);
+        [state_, note] = warnState(row && row.sum);
       } else if (w && w.feel) {
         const hit = [];
         w.feel.forEach((v, i) => { if (i >= w.from && v != null && ((stage.min != null && v >= stage.min) || (stage.max != null && v <= stage.max))) hit.push(i); });
         if (hit.length) { state_ = "on"; note = `해당 예상 · ${hourRanges(w.times, hit)}`; }
       }
       if (state_ === "on") reached = stage;
+      if (state_ === "near") near = [stage, note];
       const label = stage.level ? stage.name : `${metric.label || "체감온도"} ${stage.min != null ? `${stage.min}${unit} 이상` : `${stage.max}${unit} 이하`}`;
       return h("li", { class: `stage${state_ ? ` ${state_}` : ""}` },
         h("p", { class: "stage-key" }, h("b", { text: label }), stage.kind ? h("span", { class: `kind k-${stage.kind}`, text: kindName(stage.kind) }) : null, note ? h("span", { class: "stage-note", text: note }) : null),
@@ -454,9 +467,10 @@
     const stageLabel = (stage) => (stage.level ? stage.name : `${metric.label || "체감온도"} ${stage.min != null ? `${stage.min}${unit} 이상` : `${stage.max}${unit} 이하`}${stage.name ? ` ${stage.name}` : ""}`);
     const temp = w ? (metric.stat === "min" ? w.tempMin : w.tempMax) : null;
     const status = extreme ? `${metric.stat === "min" ? "가장 낮은" : "가장 높은"} ${metric.label || "체감온도"} ${Math.round(extreme.v)}${unit} · ${whenText(extreme.t)}` : doc === "loading" ? "예보를 불러오는 중…" : "";
-    const body = [
-      status ? h("p", { class: "work-status" }, Icons.hazard(guide.type, { live: true }), h("span", null, h("b", { text: status }),
-        h("small", null, `${temp ? `기온은 ${metric.stat === "min" ? "최저" : "최고"} ${Math.round(temp.v)}${unit} · ` : ""}${reached ? `‘${stageLabel(reached)}’ 단계에 해당` : "지금 예보로는 해당하는 단계가 없습니다"}`))) : null,
+    // head: 지금 예보의 체감온도 한 줄(제 칸으로 보일 때만 쓴다 — 날씨 칸 끝에 접혀 있을 때는 바로 위에 같은 값이 있다), rest: 단계 · 기본수칙 · 근거
+    const head = status ? h("p", { class: "work-status" }, Icons.hazard(guide.type, { live: true }), h("span", null, h("b", { text: status }),
+      h("small", null, `${temp ? `기온은 ${metric.stat === "min" ? "최저" : "최고"} ${Math.round(temp.v)}${unit} · ` : ""}${reached ? `‘${stageLabel(reached)}’ 단계에 해당` : "지금 예보로는 해당하는 단계가 없습니다"}`))) : null;
+    const rest = [
       h("ol", { class: "stages" }, stages),
       (guide.basics || []).length ? h("p", { class: "work-basics" }, h("b", { text: `${guide.basics_title || "기본 수칙"} ` }), guide.basics.join(" · ")) : null,
       // 긴 설명(유의할 점·단계별 근거·출처)은 접어 둔다
@@ -464,15 +478,27 @@
         guide.note ? h("p", { class: "work-basics", text: guide.note }) : null,
         h("ul", { class: "fold-notes" }, (guide.stages || []).filter((stage) => stage.basis).map((stage) => h("li", null, h("b", { text: `${stageLabel(stage)}(${kindName(stage.kind)}) ` }), stage.basis))),
         h("p", { class: "work-source" }, rules.notice ? `${rules.notice} ` : null, (guide.sources || []).map((src, k) => [k ? " · " : "출처: ", src.url ? h("a", { href: src.url, rel: "noopener", text: src.name }) : src.name]), rules.checked_at ? ` (${rules.checked_at} 확인)` : null))];
-    const box = h("section", { class: "glass work", "aria-label": guide.title });
-    if (state.type) return put(box, h("p", { class: "glass-title" }, guide.title, guide.subtitle ? h("small", null, ` ${guide.subtitle}`) : null), body);
+    // 이 기준의 특보 자체가 눈여겨볼 만한가(발효 중 · 예비특보 · 가능성 '주의' 이상). 단계가 체감온도로만 된 기준(폭염)은 단계 칸에 특보가 드러나지 않으므로 여기서 따로 본다
+    const [alertState, alertNote] = warnState(sm && sm.best && sm.best.sum), alert = alertState ? `${sm.best.hazard.name} ${alertNote}` : "";
+    const notable = Boolean(reached || near || alert);
+    if (!notable && doc === "loading") return null;
+    // 모든 단계를 따져 볼 수 있었는가(특보 단계는 그 특보의 가능성이, 체감온도 단계는 예보 체감온도가 있어야 한다) — 따져 보지 못했으면 '해당 단계 없음'이라고 적지 않는다
+    const judged = (guide.stages || []).every((stage) => (stage.level ? Boolean(sm) : Boolean(w && w.feel)));
     // 접어 둔 채로도 지금 어느 단계인지는 제목에서 보이게
-    return put(box, fold(`work-${guide.id}`, `${guide.title}${w ? ` — ${reached ? `${stageLabel(reached)} 단계` : "해당 단계 없음"}` : ""}`, body));
+    const where = reached ? `${stageLabel(reached)} 단계` : near ? `${stageLabel(near[0])} ${near[1]}` : alert || (judged ? "해당 단계 없음" : "");
+    const folded = (...kids) => fold(`work-${guide.id}`, `${guide.title}${where ? ` — ${where}` : ""}`, kids);
+    if (!notable && judged && w) return { tail: h("div", { class: "work work-tail", role: "group", "aria-label": guide.title }, folded(rest)) };
+    const box = h("section", { class: "glass work", "aria-label": guide.title });
+    // 고른 종류의 기준은 눈여겨볼 것이 있거나 따져 보지 못했을 때 펼쳐서 보여 준다(따져 보지 못했는데 접어 두면 '문제없음'으로 읽힌다)
+    if (state.type && (notable || !judged)) return { card: put(box, h("p", { class: "glass-title" }, guide.title, guide.subtitle ? h("small", null, ` ${guide.subtitle}`) : null), head, rest) };
+    return { card: put(box, folded(head, rest)) };
   }
 
   /** 시간별 예보에 기대는 칸(날씨 한 줄 · 작업 기준 · 날씨)을 채운다. 가능성의 머리는 건드리지 않는다. animate: 새로 나타나게. */
   function fillWeather(region, animate) {
-    const slots = [["nowline", nowLine(region)], ["work", renderWork(region)], ["weather", renderWeather(region)]];
+    const work = renderWork(region) || {}, weather = renderWeather(region, work.tail);
+    // 날씨 칸을 그리지 못한 때(요약할 예보가 없음)에는 접힌 작업 기준을 제 칸에 둔다
+    const slots = [["nowline", nowLine(region)], ["work", work.card || (!weather && work.tail ? h("section", { class: "glass work" }, work.tail) : null)], ["weather", weather]];
     for (const [id, node] of slots) {
       const slot = $(id);
       if (!slot) continue;
@@ -485,7 +511,8 @@
   function paintSky() {
     const region = regionOf(state.region), hour = new Date(Date.now() + 9 * 3600 * 1000).getUTCHours();
     let sky = hour >= 6 && hour < 19 ? "day" : "night";
-    const doc = region ? state.details.get(`${region.id}@${state.base.generated_at}`) : null;
+    const got = region ? state.details.get(`${region.id}@${state.base.generated_at}`) : null;
+    const doc = got && got !== "loading" ? got : region ? state.lastDetail.get(region.id) || got : null;  // 받는 중이거나 못 받았으면 가지고 있던 예보로(하늘이 잠깐 바뀌었다 돌아오지 않게)
     if (doc && doc !== "loading") { const first = weatherOf(doc).blocks[0]; if (first && (first.mm || 0) >= 0.5) sky = "rain"; }
     let grade = "low";
     if (region) grade = gradeOn(region);
@@ -913,6 +940,7 @@
       state.longRain = longRain || state.longRain;
       state.rail = Array.isArray(rail) ? rail : []; state.stationList = Array.isArray(stations) ? stations : [];
       const first = !state.base;
+      for (const [key, doc] of state.details) if (doc === null) state.details.delete(key);  // 못 받은 시간별 예보는 자료를 다시 읽을 때마다 한 번 더 받아 본다(다음 계산까지 3시간을 기다리지 않게)
       state.base = latest; state.zones = zones;
       state.latest = Live.applyToLatest(latest, state.live, (latest.live || {}).stale_after_minutes || 30);
       if (first) {
