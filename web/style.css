@@ -1190,11 +1190,12 @@ button.hz-row { cursor: pointer; }
 .work .fold-notes b { color: #fff; font-weight: 600; }
 body.home .result .when { font-size: 16.5px; }
 .work > .fold { margin-top: 0; border-top: 0; }
-.work > .fold > summary { min-height: 28px; padding: 0; font-size: 15px; }
+/* 접힌 채로 제 칸에 있을 때: 글줄은 그대로 두고 누르는 높이만 위아래로 8px 씩 넓힌다(칸의 안쪽 여백을 쓴다) */
+.work > .fold > summary { min-height: 44px; margin: -8px 0; padding: 0; font-size: 15px; }
 .work > .fold > .fold-body { padding: 4px 0 0; }
 /* 해당하는 단계가 없는 날: 날씨 칸 끝에 접힌 한 줄로 붙는다(칸을 따로 차지하지 않는다) */
 .weather > .work-tail { margin-top: 8px; border-top: 1px solid var(--border); }
-.work-tail > .fold > summary { min-height: 46px; }  /* 이 한 줄이 작업 기준으로 가는 유일한 길이라, 누르는 높이를 다른 접힌 칸만큼 */
+.work-tail > .fold > summary { min-height: 46px; margin: 0; }  /* 이 한 줄이 작업 기준으로 가는 유일한 길이라, 누르는 높이를 다른 접힌 칸만큼 */
 
 /* 특보 기록(records.js): 한 달 달력 — 칸마다 날짜 · 관측값 · 특보 단계 띠 */
 body.home .records h2 { margin: 0 0 8px; font-size: 17px; }

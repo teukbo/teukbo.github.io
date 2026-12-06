@@ -149,8 +149,10 @@ class WorkRulesTest(unittest.TestCase):
         weather = script[script.index("function renderWeather(region, tail)"):script.index("// ------------------------------------------------------------ 작업 기준")]
         self.assertIn("if (tail) box.append(tail);", weather)
         self.assertIn(".weather > .work-tail {", style)
-        self.assertIn(".work-tail > .fold > summary { min-height: 46px; }", style)  # 그 한 줄이 작업 기준으로 가는 유일한 길 — 누르는 높이를 넉넉히
-        self.assertLess(style.index(".work > .fold > summary { min-height: 28px;"), style.index(".work-tail > .fold > summary { min-height: 46px; }"))  # 뒤에 있어야 이긴다
+        # 접힌 한 줄이 작업 기준으로 가는 유일한 길 — 누르는 높이를 넉넉히(날씨 칸 끝에 있을 때도, 제 칸에 접혀 있을 때도 44px 이상)
+        self.assertIn(".work-tail > .fold > summary { min-height: 46px; margin: 0; }", style)
+        self.assertIn(".work > .fold > summary { min-height: 44px; margin: -8px 0;", style)
+        self.assertLess(style.index(".work > .fold > summary { min-height: 44px;"), style.index(".work-tail > .fold > summary { min-height: 46px;"))  # 뒤에 있어야 이긴다
 
     def test_forecast_stays_on_screen_while_a_new_calculation_loads(self):
         # 3시간마다 새 계산이 나오면 예보를 다시 받는다. 그동안 날씨 칸이 뼈대만 남았다가 다시 차오르면 화면이 수백 px 출렁이므로
@@ -339,6 +341,8 @@ class HoursScreenTest(unittest.TestCase):
         for seen in (158, 198, 213, 250, 268, 598):  # 여러 화면 너비에서의 띠의 보이는 너비(px)
             self.assertEqual((24 * 46 + seen % 46 - seen) % 46, 0, seen)
         self.assertIn("if (!scroller.isConnected || !scroller.clientWidth) return;", strip)  # 아직 그려지지 않은 때의 0 을 '민 자리'로 굳히지 않는다
+        # 다시 그리며 떼어 낸 띠가 뒤늦게 알리는 scroll(자리 0)을 '민 자리'로 적지 않는다 — 처음 열 때 띠가 가끔 00시에 서 있던 까닭(기록을 끼워 넣어 확인)
+        self.assertIn("if (scroller.isConnected && view.strip.key === key) view.strip.left = scroller.scrollLeft;", strip)
         self.assertIn(".hr-box { margin-top: 14px;", style)
         self.assertIn(".hr-when {", style)
         self.assertIn("값 없음", strip)  # 값이 없는 시각은 칸을 비우고 그렇게 알린다

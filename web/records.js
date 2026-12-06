@@ -187,8 +187,9 @@ window.TeukboRecords = (() => {
       h("div", { class: "hr-names", "aria-hidden": "true" }, h("span", { text: "시각" }), wet ? h("span", { text: "강수(mm)" }) : null, h("span", { class: "hr-lines" }),
         h("span", null, h("i", { class: "hr-key temp" }), "기온(℃)"), h("span", null, h("i", { class: "hr-key feel" }), "체감(℃)"), h("span", { text: "바람(m/s)" })),
       scroller);
-    // 옆으로 민 자리는 다시 그려도 그대로 둔다. 그 날을 처음 그릴 때는 눈여겨볼 시각이 가운데 오게 옮긴다
-    scroller.addEventListener("scroll", () => { if (view.strip.key === key) view.strip.left = scroller.scrollLeft; }, { passive: true });
+    // 옆으로 민 자리는 다시 그려도 그대로 둔다. 그 날을 처음 그릴 때는 눈여겨볼 시각이 가운데 오게 옮긴다.
+    // 화면에서 떼어 낸 띠는 민 자리가 0 으로 돌아가며 scroll 을 한 번 더 알리는데, 그것을 '민 자리'로 적지 않는다(다시 그린 띠가 00시에 서던 문제)
+    scroller.addEventListener("scroll", () => { if (scroller.isConnected && view.strip.key === key) view.strip.left = scroller.scrollLeft; }, { passive: true });
     const settle = () => {
       if (!scroller.isConnected || !scroller.clientWidth) return;  // 아직 그려지지 않았으면 자리를 잡지도, 적어 두지도 않는다(0 을 '민 자리'로 굳히지 않게)
       // 맨 끝까지 밀어도 왼쪽 끝이 칸 경계에 오게 끝에 빈자리를 둔다: 끝 자리 = 24칸 + 빈자리 − 보이는 너비 가 칸 너비의 배수가 되려면 빈자리 = 보이는 너비를 칸 너비로 나눈 나머지
@@ -255,7 +256,7 @@ window.TeukboRecords = (() => {
     else if (day.h && !rows.length) note = "시간대별 값을 불러오지 못했습니다. 날짜를 다시 누르면 다시 받습니다.";
     else if (!tiles.length) note = due ? "관측소 값은 다음 날 오전에 들어옵니다." : !doc.station && since && ymd < since ? `관측값은 ${dayLabel(since)}부터 있습니다.` : !doc.station && until && ymd > until ? "이 날의 관측값은 아직 없습니다." : "이 날의 관측값은 없습니다.";
     else if (!rows.length) note = since && ymd < since ? `시간대별 값은 ${dayLabel(since)}부터 있습니다.` : since ? "이 날은 시간대별 값을 받지 못했습니다." : null;
-    else if (!daily) note = `${rows.length < 24 ? `받은 ${rows.length}시간` : "시간대별 값"} 기준입니다(${due ? "관측소 값은 다음 날 오전에 들어옵니다" : doc.station ? "이 날 관측소 값 없음" : "가까운 관측소 없음"}).`;
+    else if (!daily) note = `${rows.length < 24 ? `받은 ${rows.length}시간` : "시간대별 값"} 기준입니다(${due ? "관측소 값은 다음 날 오전" : doc.station ? "이 날 관측소 값 없음" : "가까운 관측소 없음"}).`;
     else if (!feels) note = "이 날은 체감온도를 계산할 값이 없습니다.";
     else if (doc.station) note = `체감온도 외의 숫자는 ${doc.station.name} 관측소(약 ${fmt(doc.station.km, 0)}km) 값입니다.`;
     return { tiles, peak, note, when };
