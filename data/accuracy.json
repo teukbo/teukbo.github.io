@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-13T20:25+09:00",
+  "updated_at": "2026-12-13T23:25+09:00",
   "basis": "model_grade",
   "period": {
     "from": "2026-11-12T22:38+09:00",
-    "to": "2026-12-13T20:25+09:00",
-    "runs": 277,
+    "to": "2026-12-13T23:25+09:00",
+    "runs": 278,
     "window_days": 365
   },
   "lead_hours": [
@@ -13,22 +13,22 @@
     24
   ],
   "horizon_hours": 48,
-  "events": 377,
+  "events": 383,
   "capture": {
     "12": {
-      "events": 377,
-      "captured": 242,
-      "rate": 0.642
+      "events": 383,
+      "captured": 248,
+      "rate": 0.648
     },
     "24": {
-      "events": 377,
-      "captured": 244,
-      "rate": 0.647
+      "events": 383,
+      "captured": 249,
+      "rate": 0.65
     }
   },
   "false_alarm": {
     "caution_or_higher": {
-      "alerts": 16971,
+      "alerts": 16973,
       "false": 13361,
       "rate": 0.787
     },
@@ -69,22 +69,22 @@
     },
     "strong_wind": {
       "name": "강풍",
-      "events": 274,
+      "events": 275,
       "capture": {
         "12": {
-          "events": 274,
-          "captured": 178,
-          "rate": 0.65
+          "events": 275,
+          "captured": 179,
+          "rate": 0.651
         },
         "24": {
-          "events": 274,
-          "captured": 185,
-          "rate": 0.675
+          "events": 275,
+          "captured": 186,
+          "rate": 0.676
         }
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 8721,
+          "alerts": 8722,
           "false": 5765,
           "rate": 0.661
         },
@@ -97,24 +97,24 @@
     },
     "heavy_snow": {
       "name": "대설",
-      "events": 65,
+      "events": 70,
       "capture": {
         "12": {
-          "events": 65,
-          "captured": 43,
-          "rate": 0.662
+          "events": 70,
+          "captured": 48,
+          "rate": 0.686
         },
         "24": {
-          "events": 65,
-          "captured": 37,
-          "rate": 0.569
+          "events": 70,
+          "captured": 41,
+          "rate": 0.586
         }
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 922,
+          "alerts": 923,
           "false": 532,
-          "rate": 0.577
+          "rate": 0.576
         },
         "high": {
           "alerts": 69,
@@ -153,6 +153,60 @@
     }
   },
   "recent_events": [
+    {
+      "region": "L1072100",
+      "hazard": "strong_wind_warning",
+      "time": "2026-12-13T23:00+09:00",
+      "grades": {
+        "12": "caution",
+        "24": "caution"
+      }
+    },
+    {
+      "region": "L1022920",
+      "hazard": "heavy_snow_advisory",
+      "time": "2026-12-13T21:00+09:00",
+      "grades": {
+        "12": "high",
+        "24": "high"
+      }
+    },
+    {
+      "region": "L1022720",
+      "hazard": "heavy_snow_advisory",
+      "time": "2026-12-13T21:00+09:00",
+      "grades": {
+        "12": "caution",
+        "24": "low"
+      }
+    },
+    {
+      "region": "L1022320",
+      "hazard": "heavy_snow_advisory",
+      "time": "2026-12-13T21:00+09:00",
+      "grades": {
+        "12": "high",
+        "24": "high"
+      }
+    },
+    {
+      "region": "L1022220",
+      "hazard": "heavy_snow_advisory",
+      "time": "2026-12-13T21:00+09:00",
+      "grades": {
+        "12": "high",
+        "24": "high"
+      }
+    },
+    {
+      "region": "L1022120",
+      "hazard": "heavy_snow_advisory",
+      "time": "2026-12-13T21:00+09:00",
+      "grades": {
+        "12": "high",
+        "24": "caution"
+      }
+    },
     {
       "region": "L1022620",
       "hazard": "heavy_snow_advisory",
@@ -277,60 +331,6 @@
       "grades": {
         "12": "low",
         "24": "caution"
-      }
-    },
-    {
-      "region": "L1021920",
-      "hazard": "heavy_snow_advisory",
-      "time": "2026-12-09T04:00+09:00",
-      "grades": {
-        "12": "caution",
-        "24": "caution"
-      }
-    },
-    {
-      "region": "L1020300",
-      "hazard": "heavy_snow_advisory",
-      "time": "2026-12-09T04:00+09:00",
-      "grades": {
-        "12": "high",
-        "24": "high"
-      }
-    },
-    {
-      "region": "L1022720",
-      "hazard": "heavy_snow_warning",
-      "time": "2026-12-09T02:10+09:00",
-      "grades": {
-        "12": "low",
-        "24": "low"
-      }
-    },
-    {
-      "region": "L1022620",
-      "hazard": "heavy_snow_advisory",
-      "time": "2026-12-09T02:10+09:00",
-      "grades": {
-        "12": "high",
-        "24": "caution"
-      }
-    },
-    {
-      "region": "L1022520",
-      "hazard": "heavy_snow_advisory",
-      "time": "2026-12-09T00:00+09:00",
-      "grades": {
-        "12": "high",
-        "24": "high"
-      }
-    },
-    {
-      "region": "L1022420",
-      "hazard": "heavy_snow_advisory",
-      "time": "2026-12-09T00:00+09:00",
-      "grades": {
-        "12": "high",
-        "24": "high"
       }
     }
   ]
