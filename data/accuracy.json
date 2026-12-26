@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-27T02:26+09:00",
+  "updated_at": "2026-12-27T05:25+09:00",
   "basis": "model_grade",
   "period": {
     "from": "2026-11-12T22:38+09:00",
-    "to": "2026-12-27T02:26+09:00",
-    "runs": 385,
+    "to": "2026-12-27T05:25+09:00",
+    "runs": 386,
     "window_days": 365
   },
   "lead_hours": [
@@ -28,14 +28,14 @@
   },
   "false_alarm": {
     "caution_or_higher": {
-      "alerts": 22325,
-      "false": 16555,
-      "rate": 0.742
+      "alerts": 22853,
+      "false": 16840,
+      "rate": 0.737
     },
     "high": {
-      "alerts": 3772,
-      "false": 1736,
-      "rate": 0.46
+      "alerts": 4012,
+      "false": 1807,
+      "rate": 0.45
     }
   },
   "by_type": {
@@ -84,14 +84,14 @@
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 10888,
-          "false": 7114,
-          "rate": 0.653
+          "alerts": 11039,
+          "false": 7215,
+          "rate": 0.654
         },
         "high": {
-          "alerts": 1234,
-          "false": 316,
-          "rate": 0.256
+          "alerts": 1257,
+          "false": 324,
+          "rate": 0.258
         }
       }
     },
@@ -112,14 +112,14 @@
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 1981,
-          "false": 1302,
-          "rate": 0.657
+          "alerts": 2033,
+          "false": 1332,
+          "rate": 0.655
         },
         "high": {
-          "alerts": 270,
-          "false": 89,
-          "rate": 0.33
+          "alerts": 280,
+          "false": 91,
+          "rate": 0.325
         }
       }
     },
@@ -140,14 +140,14 @@
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 5939,
-          "false": 4676,
-          "rate": 0.787
+          "alerts": 6264,
+          "false": 4830,
+          "rate": 0.771
         },
         "high": {
-          "alerts": 2224,
-          "false": 1295,
-          "rate": 0.582
+          "alerts": 2431,
+          "false": 1356,
+          "rate": 0.558
         }
       }
     }
