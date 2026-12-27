@@ -1,9 +1,9 @@
 {
   "schema": 2,
-  "updated_at": "2026-12-21T06:54+09:00",
+  "updated_at": "2026-12-28T07:38+09:00",
   "period": {
-    "from": "2026-10-10T15:00+09:00",
-    "to": "2026-12-19T03:00+09:00",
+    "from": "2026-10-17T15:00+09:00",
+    "to": "2026-12-26T03:00+09:00",
     "replays": 279,
     "step_hours": 6
   },
@@ -19,59 +19,59 @@
     12,
     24
   ],
-  "events": 1044,
-  "event_days": 41,
+  "events": 1177,
+  "event_days": 40,
   "capture": {
     "12": {
-      "events": 1044,
-      "captured": 690,
-      "rate": 0.661
+      "events": 1177,
+      "captured": 835,
+      "rate": 0.709
     },
     "24": {
-      "events": 1044,
-      "captured": 697,
-      "rate": 0.668
+      "events": 1177,
+      "captured": 835,
+      "rate": 0.709
     }
   },
   "false_alarm": {
     "caution_or_higher": {
-      "alerts": 13957,
-      "false": 9240,
-      "rate": 0.662
+      "alerts": 16409,
+      "false": 10364,
+      "rate": 0.632
     },
     "high": {
-      "alerts": 2131,
-      "false": 1025,
-      "rate": 0.481
+      "alerts": 3647,
+      "false": 1271,
+      "rate": 0.349
     }
   },
   "by_type": {
     "heavy_rain": {
       "name": "호우",
-      "events": 66,
-      "event_days": 8,
+      "events": 41,
+      "event_days": 6,
       "capture": {
         "12": {
-          "events": 66,
-          "captured": 38,
-          "rate": 0.576
+          "events": 41,
+          "captured": 16,
+          "rate": 0.39
         },
         "24": {
-          "events": 66,
-          "captured": 39,
-          "rate": 0.591
+          "events": 41,
+          "captured": 14,
+          "rate": 0.341
         }
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 2943,
-          "false": 2648,
-          "rate": 0.9
+          "alerts": 2000,
+          "false": 1836,
+          "rate": 0.918
         },
         "high": {
-          "alerts": 293,
-          "false": 151,
-          "rate": 0.515
+          "alerts": 201,
+          "false": 113,
+          "rate": 0.562
         }
       },
       "calibration": [
@@ -79,66 +79,66 @@
           "bucket": "0%",
           "from": 0,
           "to": 0,
-          "cases": 117355,
-          "hits": 106,
+          "cases": 119942,
+          "hits": 65,
           "rate": 0.001,
-          "event_days": 7
+          "event_days": 5
         },
         {
           "bucket": "1~29% (낮음)",
           "from": 1,
           "to": 29,
-          "cases": 5755,
-          "hits": 111,
-          "rate": 0.019,
-          "event_days": 5
+          "cases": 4116,
+          "hits": 117,
+          "rate": 0.028,
+          "event_days": 3
         },
         {
           "bucket": "30~59% (주의)",
           "from": 30,
           "to": 59,
-          "cases": 2650,
-          "hits": 153,
-          "rate": 0.058,
-          "event_days": 6
+          "cases": 1799,
+          "hits": 76,
+          "rate": 0.042,
+          "event_days": 3
         },
         {
           "bucket": "60~100% (높음)",
           "from": 60,
           "to": 100,
-          "cases": 293,
-          "hits": 142,
-          "rate": 0.485,
+          "cases": 201,
+          "hits": 88,
+          "rate": 0.438,
           "event_days": 2
         }
       ]
     },
     "strong_wind": {
       "name": "강풍",
-      "events": 593,
+      "events": 534,
       "event_days": 34,
       "capture": {
         "12": {
-          "events": 593,
-          "captured": 376,
-          "rate": 0.634
+          "events": 534,
+          "captured": 343,
+          "rate": 0.642
         },
         "24": {
-          "events": 593,
-          "captured": 380,
-          "rate": 0.641
+          "events": 534,
+          "captured": 347,
+          "rate": 0.65
         }
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 6134,
-          "false": 3387,
-          "rate": 0.552
+          "alerts": 7099,
+          "false": 4314,
+          "rate": 0.608
         },
         "high": {
-          "alerts": 481,
-          "false": 83,
-          "rate": 0.173
+          "alerts": 634,
+          "false": 108,
+          "rate": 0.17
         }
       },
       "calibration": [
@@ -146,66 +146,66 @@
           "bucket": "0%",
           "from": 0,
           "to": 0,
-          "cases": 56006,
-          "hits": 9,
+          "cases": 57311,
+          "hits": 10,
           "rate": 0.0,
-          "event_days": 4
+          "event_days": 5
         },
         {
           "bucket": "1~29% (낮음)",
           "from": 1,
           "to": 29,
-          "cases": 62171,
-          "hits": 1772,
-          "rate": 0.029,
-          "event_days": 30
+          "cases": 59772,
+          "hits": 1630,
+          "rate": 0.027,
+          "event_days": 29
         },
         {
           "bucket": "30~59% (주의)",
           "from": 30,
           "to": 59,
-          "cases": 5653,
-          "hits": 2349,
-          "rate": 0.416,
-          "event_days": 34
+          "cases": 6465,
+          "hits": 2259,
+          "rate": 0.349,
+          "event_days": 31
         },
         {
           "bucket": "60~100% (높음)",
           "from": 60,
           "to": 100,
-          "cases": 481,
-          "hits": 398,
-          "rate": 0.827,
-          "event_days": 20
+          "cases": 634,
+          "hits": 526,
+          "rate": 0.83,
+          "event_days": 21
         }
       ]
     },
     "heavy_snow": {
       "name": "대설",
-      "events": 86,
-      "event_days": 15,
+      "events": 113,
+      "event_days": 19,
       "capture": {
         "12": {
-          "events": 86,
-          "captured": 41,
-          "rate": 0.477
+          "events": 113,
+          "captured": 55,
+          "rate": 0.487
         },
         "24": {
-          "events": 86,
-          "captured": 35,
-          "rate": 0.407
+          "events": 113,
+          "captured": 45,
+          "rate": 0.398
         }
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 646,
-          "false": 413,
-          "rate": 0.639
+          "alerts": 906,
+          "false": 542,
+          "rate": 0.598
         },
         "high": {
-          "alerts": 161,
-          "false": 67,
-          "rate": 0.416
+          "alerts": 174,
+          "false": 58,
+          "rate": 0.333
         }
       },
       "calibration": [
@@ -213,66 +213,66 @@
           "bucket": "0%",
           "from": 0,
           "to": 0,
-          "cases": 124483,
-          "hits": 300,
-          "rate": 0.002,
-          "event_days": 16
+          "cases": 123952,
+          "hits": 476,
+          "rate": 0.004,
+          "event_days": 21
         },
         {
           "bucket": "1~29% (낮음)",
           "from": 1,
           "to": 29,
-          "cases": 725,
-          "hits": 111,
-          "rate": 0.153,
-          "event_days": 12
+          "cases": 972,
+          "hits": 155,
+          "rate": 0.159,
+          "event_days": 14
         },
         {
           "bucket": "30~59% (주의)",
           "from": 30,
           "to": 59,
-          "cases": 485,
-          "hits": 139,
-          "rate": 0.287,
-          "event_days": 12
+          "cases": 732,
+          "hits": 248,
+          "rate": 0.339,
+          "event_days": 13
         },
         {
           "bucket": "60~100% (높음)",
           "from": 60,
           "to": 100,
-          "cases": 161,
-          "hits": 94,
-          "rate": 0.584,
-          "event_days": 6
+          "cases": 174,
+          "hits": 116,
+          "rate": 0.667,
+          "event_days": 7
         }
       ]
     },
     "cold_wave": {
       "name": "한파",
-      "events": 299,
-      "event_days": 5,
+      "events": 489,
+      "event_days": 6,
       "capture": {
         "12": {
-          "events": 299,
-          "captured": 235,
-          "rate": 0.786
+          "events": 489,
+          "captured": 421,
+          "rate": 0.861
         },
         "24": {
-          "events": 299,
-          "captured": 243,
-          "rate": 0.813
+          "events": 489,
+          "captured": 429,
+          "rate": 0.877
         }
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 4234,
-          "false": 2792,
-          "rate": 0.659
+          "alerts": 6404,
+          "false": 3672,
+          "rate": 0.573
         },
         "high": {
-          "alerts": 1196,
-          "false": 724,
-          "rate": 0.605
+          "alerts": 2638,
+          "false": 992,
+          "rate": 0.376
         }
       },
       "calibration": [
@@ -280,37 +280,37 @@
           "bucket": "0%",
           "from": 0,
           "to": 0,
-          "cases": 97099,
-          "hits": 528,
-          "rate": 0.005,
-          "event_days": 5
+          "cases": 95596,
+          "hits": 950,
+          "rate": 0.01,
+          "event_days": 6
         },
         {
           "bucket": "1~29% (낮음)",
           "from": 1,
           "to": 29,
-          "cases": 24084,
-          "hits": 422,
-          "rate": 0.018,
-          "event_days": 5
+          "cases": 22979,
+          "hits": 462,
+          "rate": 0.02,
+          "event_days": 6
         },
         {
           "bucket": "30~59% (주의)",
           "from": 30,
           "to": 59,
-          "cases": 3038,
-          "hits": 970,
-          "rate": 0.319,
-          "event_days": 5
+          "cases": 3766,
+          "hits": 1086,
+          "rate": 0.288,
+          "event_days": 6
         },
         {
           "bucket": "60~100% (높음)",
           "from": 60,
           "to": 100,
-          "cases": 1196,
-          "hits": 472,
-          "rate": 0.395,
-          "event_days": 3
+          "cases": 2638,
+          "hits": 1646,
+          "rate": 0.624,
+          "event_days": 4
         }
       ]
     },
@@ -454,37 +454,37 @@
       "bucket": "0%",
       "from": 0,
       "to": 0,
-      "cases": 647159,
-      "hits": 943,
-      "rate": 0.001,
-      "event_days": 25
+      "cases": 649017,
+      "hits": 1501,
+      "rate": 0.002,
+      "event_days": 28
     },
     {
       "bucket": "1~29% (낮음)",
       "from": 1,
       "to": 29,
-      "cases": 92735,
-      "hits": 2416,
-      "rate": 0.026,
+      "cases": 87839,
+      "hits": 2364,
+      "rate": 0.027,
       "event_days": 36
     },
     {
       "bucket": "30~59% (주의)",
       "from": 30,
       "to": 59,
-      "cases": 11826,
-      "hits": 3611,
-      "rate": 0.305,
-      "event_days": 38
+      "cases": 12762,
+      "hits": 3669,
+      "rate": 0.287,
+      "event_days": 35
     },
     {
       "bucket": "60~100% (높음)",
       "from": 60,
       "to": 100,
-      "cases": 2131,
-      "hits": 1106,
-      "rate": 0.519,
-      "event_days": 26
+      "cases": 3647,
+      "hits": 2376,
+      "rate": 0.651,
+      "event_days": 27
     }
   ],
   "types_without_events": [
