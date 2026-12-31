@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-31T14:25+09:00",
+  "updated_at": "2026-12-31T17:25+09:00",
   "basis": "model_grade",
   "period": {
     "from": "2026-11-12T22:38+09:00",
-    "to": "2026-12-31T14:25+09:00",
-    "runs": 422,
+    "to": "2026-12-31T17:25+09:00",
+    "runs": 423,
     "window_days": 365
   },
   "lead_hours": [
@@ -13,28 +13,28 @@
     24
   ],
   "horizon_hours": 48,
-  "events": 647,
+  "events": 650,
   "capture": {
     "12": {
-      "events": 647,
-      "captured": 433,
-      "rate": 0.669
+      "events": 650,
+      "captured": 436,
+      "rate": 0.671
     },
     "24": {
-      "events": 647,
-      "captured": 436,
-      "rate": 0.674
+      "events": 650,
+      "captured": 439,
+      "rate": 0.675
     }
   },
   "false_alarm": {
     "caution_or_higher": {
-      "alerts": 25043,
-      "false": 18562,
+      "alerts": 25051,
+      "false": 18568,
       "rate": 0.741
     },
     "high": {
-      "alerts": 4455,
-      "false": 2144,
+      "alerts": 4458,
+      "false": 2145,
       "rate": 0.481
     }
   },
@@ -69,51 +69,51 @@
     },
     "strong_wind": {
       "name": "강풍",
-      "events": 340,
+      "events": 342,
       "capture": {
         "12": {
-          "events": 340,
-          "captured": 223,
-          "rate": 0.656
+          "events": 342,
+          "captured": 225,
+          "rate": 0.658
         },
         "24": {
-          "events": 340,
-          "captured": 230,
-          "rate": 0.676
+          "events": 342,
+          "captured": 232,
+          "rate": 0.678
         }
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 11509,
-          "false": 7653,
+          "alerts": 11516,
+          "false": 7658,
           "rate": 0.665
         },
         "high": {
-          "alerts": 1273,
-          "false": 339,
+          "alerts": 1276,
+          "false": 340,
           "rate": 0.266
         }
       }
     },
     "heavy_snow": {
       "name": "대설",
-      "events": 141,
+      "events": 142,
       "capture": {
         "12": {
-          "events": 141,
-          "captured": 74,
-          "rate": 0.525
+          "events": 142,
+          "captured": 75,
+          "rate": 0.528
         },
         "24": {
-          "events": 141,
-          "captured": 67,
-          "rate": 0.475
+          "events": 142,
+          "captured": 68,
+          "rate": 0.479
         }
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 2850,
-          "false": 1819,
+          "alerts": 2851,
+          "false": 1820,
           "rate": 0.638
         },
         "high": {
