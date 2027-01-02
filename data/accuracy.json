@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "updated_at": "2027-01-02T23:25+09:00",
+  "updated_at": "2027-01-03T02:25+09:00",
   "basis": "model_grade",
   "period": {
     "from": "2026-11-12T22:38+09:00",
-    "to": "2027-01-02T23:25+09:00",
-    "runs": 441,
+    "to": "2027-01-03T02:25+09:00",
+    "runs": 442,
     "window_days": 365
   },
   "lead_hours": [
@@ -28,14 +28,14 @@
   },
   "false_alarm": {
     "caution_or_higher": {
-      "alerts": 28491,
-      "false": 20352,
+      "alerts": 28865,
+      "false": 20613,
       "rate": 0.714
     },
     "high": {
-      "alerts": 5572,
-      "false": 2442,
-      "rate": 0.438
+      "alerts": 5640,
+      "false": 2488,
+      "rate": 0.441
     }
   },
   "by_type": {
@@ -84,14 +84,14 @@
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 13114,
-          "false": 8524,
-          "rate": 0.65
+          "alerts": 13281,
+          "false": 8655,
+          "rate": 0.652
         },
         "high": {
-          "alerts": 1650,
-          "false": 483,
-          "rate": 0.293
+          "alerts": 1676,
+          "false": 507,
+          "rate": 0.303
         }
       }
     },
@@ -112,14 +112,14 @@
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 3328,
-          "false": 2108,
-          "rate": 0.633
+          "alerts": 3431,
+          "false": 2156,
+          "rate": 0.628
         },
         "high": {
-          "alerts": 388,
+          "alerts": 402,
           "false": 119,
-          "rate": 0.307
+          "rate": 0.296
         }
       }
     },
@@ -140,14 +140,14 @@
       },
       "false_alarm": {
         "caution_or_higher": {
-          "alerts": 8532,
-          "false": 6257,
-          "rate": 0.733
+          "alerts": 8636,
+          "false": 6339,
+          "rate": 0.734
         },
         "high": {
-          "alerts": 3490,
-          "false": 1804,
-          "rate": 0.517
+          "alerts": 3518,
+          "false": 1826,
+          "rate": 0.519
         }
       }
     }
