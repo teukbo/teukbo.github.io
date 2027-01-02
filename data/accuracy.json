@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "updated_at": "2027-01-02T17:26+09:00",
+  "updated_at": "2027-01-02T22:15+09:00",
   "basis": "model_grade",
   "period": {
     "from": "2026-11-12T22:38+09:00",
-    "to": "2027-01-02T17:26+09:00",
-    "runs": 439,
+    "to": "2027-01-02T22:15+09:00",
+    "runs": 440,
     "window_days": 365
   },
   "lead_hours": [
@@ -13,12 +13,12 @@
     24
   ],
   "horizon_hours": 48,
-  "events": 733,
+  "events": 734,
   "capture": {
     "12": {
-      "events": 732,
-      "captured": 501,
-      "rate": 0.684
+      "events": 733,
+      "captured": 502,
+      "rate": 0.685
     },
     "24": {
       "events": 733,
@@ -97,12 +97,12 @@
     },
     "heavy_snow": {
       "name": "대설",
-      "events": 193,
+      "events": 194,
       "capture": {
         "12": {
-          "events": 192,
-          "captured": 118,
-          "rate": 0.615
+          "events": 193,
+          "captured": 119,
+          "rate": 0.617
         },
         "24": {
           "events": 193,
@@ -153,6 +153,15 @@
     }
   },
   "recent_events": [
+    {
+      "region": "L1072100",
+      "hazard": "heavy_snow_advisory",
+      "time": "2027-01-02T22:30+09:00",
+      "grades": {
+        "12": "caution",
+        "24": null
+      }
+    },
     {
       "region": "L1032020",
       "hazard": "cold_wave_advisory",
@@ -319,15 +328,6 @@
       "region": "L1060100",
       "hazard": "heavy_snow_advisory",
       "time": "2027-01-02T06:00+09:00",
-      "grades": {
-        "12": "caution",
-        "24": "caution"
-      }
-    },
-    {
-      "region": "L1061510",
-      "hazard": "heavy_snow_advisory",
-      "time": "2027-01-02T04:40+09:00",
       "grades": {
         "12": "caution",
         "24": "caution"
